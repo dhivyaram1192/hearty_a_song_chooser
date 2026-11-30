@@ -3,7 +3,7 @@
  * from the phone's cache so the app works with no internet.
  * Bump CACHE_VERSION whenever you change any file, so phones pick up the update.
  */
-const CACHE_VERSION = "hearty-v3";
+const CACHE_VERSION = "hearty-v4";
 const FILES = [
   "./",
   "index.html",
@@ -16,6 +16,8 @@ const FILES = [
   "data/audio.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
+  "icons/icon-maskable-192.png",
+  "icons/icon-maskable-512.png",
 ];
 
 self.addEventListener("install", event => {
