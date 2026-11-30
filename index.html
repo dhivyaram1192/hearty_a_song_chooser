@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hearty Music</title>
+  <meta name="theme-color" content="#0b0b16" />
+  <meta name="description" content="Offline Tamil music recommender" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --bg: #0b0b16; --surface: #141428; --card: #1b1b36; --border: #2c2c54;
+      --accent: #b388ff; --accent-2: #64dfdf; --text: #eef0ff; --muted: #9499b8;
+      --success: #5ef2a5; --danger: #ff6b8b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top right, #1d113d 0%, var(--bg) 55%) fixed;
+      color: var(--text); min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+
+    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .brand .logo { font-size: 2rem; }
+    .brand h1 { font-size: 1.5rem; color: var(--accent); }
+    .auth-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    input[type=text] {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f0f20; color: var(--text); font-size: 1rem; outline: none;
+    }
+    input[type=text]:focus { border-color: var(--accent); }
+    .btn-primary {
+      width: 100%; padding: 13px 18px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #7b4dff, #b388ff); color: #0b0b16;
+      font-weight: 700; font-size: 1rem; cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 0.85rem; white-space: nowrap;
+    }
+    .btn-secondary:active { border-color: var(--accent); }
+    .auth-error { color: var(--danger); font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
+
+    header {
+      background: rgba(20,20,40,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top));
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; }
+    .header-left h1 { font-size: 1.15rem; color: var(--accent); }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 5px 12px; border-radius: 999px; background: var(--card);
+      border: 1px solid var(--border); color: var(--accent-2); font-size: 0.78rem;
+    }
+
+    .app-container { max-width: 900px; margin: 0 auto; padding: 18px 14px 50px; }
+    .hearty-banner {
+      background: linear-gradient(135deg, #25154e, #12294a); border: 1px solid #44318d;
+      border-radius: 18px; padding: 20px; margin-bottom: 18px;
+    }
+    .hearty-banner h2 { font-size: 1.3rem; margin-bottom: 6px; color: #fff; }
+    .hearty-banner .wish { color: var(--accent-2); margin-bottom: 10px; }
+    .hearty-banner .relax {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(179,136,255,0.16); border: 1px solid rgba(179,136,255,0.4);
+      color: var(--accent); font-weight: 600; font-size: 0.88rem;
+    }
+    .section-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 1rem; color: var(--accent); margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .q-text { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-btn {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid #3a3a6a; background: #14142b;
+      color: var(--text); cursor: pointer; font-size: 0.9rem;
+    }
+    .opt-btn.selected { background: #4e2ea8; border-color: var(--accent); color: #fff; font-weight: 600; }
+    .custom-row { display: flex; gap: 8px; margin-top: 10px; }
+    .custom-row input { padding: 9px 12px; font-size: 0.88rem; }
+    .catchy-box {
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      background: rgba(100,223,223,0.1); border-left: 3px solid var(--accent-2);
+      color: var(--accent-2); font-size: 0.88rem;
+    }
+    .mood-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mood-chip {
+      padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 0.88rem;
+    }
+    .mood-chip:active { background: #4e2ea8; border-color: var(--accent); }
+
+    .player-card {
+      background: linear-gradient(135deg, #1b133d, #11243d); border: 1px solid #4c3a94;
+      border-radius: 18px; padding: 20px; margin-bottom: 18px;
+    }
+    .now-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent-2); }
+    .now-title { font-size: 1.4rem; font-weight: 700; margin: 6px 0; color: #fff; }
+    .now-meta { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+    .progress-wrap { width: 100%; height: 7px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s linear; }
+    .player-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .song-list { display: grid; gap: 10px; }
+    .song-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; cursor: pointer;
+    }
+    .song-row:active { border-color: var(--accent); }
+    .song-row.top-pick { border-color: var(--accent-2); background: #192642; }
+    .song-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .rank-num {
+      flex: 0 0 28px; height: 28px; border-radius: 50%; background: #2b2b55;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; color: var(--accent);
+    }
+    .song-name { font-weight: 600; font-size: 0.95rem; }
+    .song-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .play-badge { color: var(--success); font-size: 0.8rem; white-space: nowrap; }
+    .upnext-tag {
+      display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.68rem; background: rgba(100,223,223,0.18); color: var(--accent-2);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Profile (replaces login) -->
+<div id="authView" class="auth-wrapper hidden">
+  <div class="auth-card">
+    <div class="brand"><span class="logo">🎧</span><h1>Hearty Music</h1></div>
+    <p class="auth-sub">Offline Tamil music recommender — everything runs on your phone.</p>
+    <div class="field">
+      <label>What should Hearty call you?</label>
+      <input type="text" id="profileName" placeholder="Your name" onkeydown="if(event.key==='Enter') saveProfile()" />
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">Let's go</button>
+    <div id="authError" class="auth-error"></div>
+  </div>
+</div>
+
+<!-- Main app -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="header-left"><span>🎵</span><h1>Hearty</h1><span class="pill">Offline</span></div>
+    <div class="header-right">
+      <button class="btn-secondary hidden" id="installBtn" onclick="installApp()">⬇ Install</button>
+      <button class="btn-secondary" onclick="showMoodStage()">Change Mood</button>
+      <button class="btn-secondary" id="userBadge" onclick="editProfile()"></button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <div class="hearty-banner">
+      <h2 id="heartyGreeting">Hi! I'm Hearty 💜</h2>
+      <div class="wish" id="heartyWish"></div>
+      <span class="relax">✨ Ok, let's get to relax</span>
+    </div>
+
+    <div id="moodStage">
+      <div class="section-card">
+        <div class="section-title">
+          <span>💭 Answer 5 quick questions</span>
+          <span style="font-size:0.85rem; color:var(--accent-2)" id="qaProgress">0 / 5 answered</span>
+        </div>
+        <div style="margin-bottom:14px;"><button class="btn-secondary" onclick="loadQuestions()">↻ New questions</button></div>
+        <div id="questionsContainer"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title"><span>💫 Or pick your mood directly</span></div>
+        <div class="mood-grid" id="directMoodGrid"></div>
+      </div>
+    </div>
+
+    <div id="playerStage" class="hidden">
+      <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong id="detectedMoodLabel" style="color:var(--accent); font-size:1.05rem;"></strong>
+          <div id="detectedCatchyLine" style="color:var(--accent-2); font-size:0.88rem; margin-top:4px;"></div>
+        </div>
+        <span class="pill" id="occasionPill"></span>
+      </div>
+
+      <div id="nowPlayingCard" class="player-card hidden">
+        <div class="now-label">▶ Now Playing</div>
+        <div class="now-title" id="npTitle">—</div>
+        <div class="now-meta" id="npMeta">—</div>
+        <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="player-controls">
+          <button class="btn-secondary" id="playPauseBtn" onclick="togglePlayPause()">⏸ Pause</button>
+          <button class="btn-secondary" onclick="onSongEnd()">⏭ Next</button>
+        </div>
+      </div>
+
+      <div id="checkInCard" class="player-card hidden">
+        <div class="now-label">💜 Hearty check-in</div>
+        <div class="now-title" id="checkInTitle">3 songs done!</div>
+        <div class="now-meta">Want to keep this mood going, or switch to a new one?</div>
+        <div class="player-controls">
+          <button class="btn-primary" style="width:auto" onclick="continueSameMood()">▶ Continue same mood</button>
+          <button class="btn-secondary" onclick="toggleCheckInMoods()">🔄 Change mood</button>
+          <button class="btn-secondary" onclick="showMoodStage(); loadQuestions();">💭 Answer questions</button>
+        </div>
+        <div id="checkInMoods" class="mood-grid hidden" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span id="recListHeading">🎶 Songs for your mood</span>
+          <span style="font-size:0.78rem; color:var(--muted)" id="recListSub"></span>
+        </div>
+        <div class="song-list" id="recList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/recommender.js"></script>
+<script src="js/mood.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

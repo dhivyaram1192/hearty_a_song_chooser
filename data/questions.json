@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "description": "Offline mood-question database for Hearty Music. Each session picks 1 question per slot (feeling, activity, energy, vibe/time). Every option adds points to emotions and occasions; the highest totals become the detected mood and occasion.",
+  "emotions": ["Affection", "Celebration", "Contemplative", "Devotion", "Hope", "Inspirational", "Longing", "Motivational", "Nostalgia", "Pathos", "Playful", "Rebellion", "Romantic", "Sadness", "Seductive", "Swagger"],
+  "occasions": ["work", "travel", "devotion", "simply mere"],
+
+  "followup": {
+    "slot": "followup",
+    "question": "Last time you were in a {mood} mood — how is your vibe now?",
+    "options": [
+      { "label": "Still in the same vibe", "catchy_line": "Keeping that exact groove alive — no breaking the flow!", "repeat_last_mood": 3 },
+      { "label": "Feeling even better now", "catchy_line": "Love that upgrade — let's match the brighter energy!", "emotions": { "Hope": 1, "Celebration": 1 } },
+      { "label": "Ready for a fresh change", "catchy_line": "New chapter, fresh sound — switching gears for you!", "emotions": { "Playful": 1 } }
+    ]
+  },
+
+  "questions": [
+    { "id": "f1", "slot": "feeling", "question": "How do you feel right now, and how do you want your day to be?", "options": [
+      { "label": "Calm & Peaceful", "catchy_line": "Easy melodies coming up to keep your mind light and steady!", "emotions": { "Contemplative": 2, "Hope": 1 } },
+      { "label": "Energetic & Ready", "catchy_line": "Turning up the tempo so your day hits full gear!", "emotions": { "Motivational": 2, "Celebration": 1 } },
+      { "label": "Romantic & Dreamy", "catchy_line": "Heart-melting tunes ready to match that sweet spark.", "emotions": { "Romantic": 3 } },
+      { "label": "A little low / Reflective", "catchy_line": "Good music understands what words can't — got you covered.", "emotions": { "Sadness": 2, "Pathos": 1 } }
+    ]},
+    { "id": "f2", "slot": "feeling", "question": "If your heart had a weather report today, what would it say?", "options": [
+      { "label": "Sunny and bright", "catchy_line": "Sunshine in your chest — let's keep it glowing!", "emotions": { "Celebration": 2, "Hope": 1 } },
+      { "label": "Cloudy, a bit heavy", "catchy_line": "Even clouds pass — soft songs to keep you company.", "emotions": { "Sadness": 2, "Longing": 1 } },
+      { "label": "Stormy — I'm fired up", "catchy_line": "Thunder mode on — songs with fire coming right up!", "emotions": { "Rebellion": 2, "Swagger": 1 } },
+      { "label": "Soft drizzle, feeling dreamy", "catchy_line": "Rain-song season in your heart — perfect timing!", "emotions": { "Romantic": 2, "Longing": 1 } }
+    ]},
+    { "id": "f3", "slot": "feeling", "question": "Who's on your mind the most right now?", "options": [
+      { "label": "Someone special 💕", "catchy_line": "Ah, that someone! Love songs loading…", "emotions": { "Romantic": 2, "Seductive": 1 } },
+      { "label": "Family and home", "catchy_line": "Nothing beats the warmth of home — songs full of love.", "emotions": { "Affection": 3 } },
+      { "label": "Someone far away", "catchy_line": "Distance is just a number — melodies to bridge the miles.", "emotions": { "Longing": 3 } },
+      { "label": "Just me and my goals", "catchy_line": "Main-character focus! Let's fuel those dreams.", "emotions": { "Motivational": 2, "Inspirational": 1 } }
+    ]},
+    { "id": "f4", "slot": "feeling", "question": "Pick the line that matches your heart today", "options": [
+      { "label": "\"Everything will be okay\"", "catchy_line": "Hold on to that hope — songs that believe with you.", "emotions": { "Hope": 3 } },
+      { "label": "\"I miss the old days\"", "catchy_line": "Rewinding the cassette to the golden days!", "emotions": { "Nostalgia": 3 } },
+      { "label": "\"I can't stop smiling\"", "catchy_line": "That smile deserves a soundtrack — here it comes!", "emotions": { "Playful": 2, "Celebration": 1 } },
+      { "label": "\"It hurts a little today\"", "catchy_line": "It's okay to feel it — songs that understand.", "emotions": { "Pathos": 2, "Sadness": 1 } }
+    ]},
+    { "id": "f5", "slot": "feeling", "question": "What do you need most from music right now?", "options": [
+      { "label": "Comfort, like a hug", "catchy_line": "Wrapping you in the warmest melodies.", "emotions": { "Affection": 2, "Sadness": 1 } },
+      { "label": "A push to keep going", "catchy_line": "You've got this — power songs incoming!", "emotions": { "Inspirational": 2, "Motivational": 1 } },
+      { "label": "Peace and stillness", "catchy_line": "Breathe in, breathe out — calm music ahead.", "emotions": { "Contemplative": 2, "Devotion": 1 } },
+      { "label": "Pure fun", "catchy_line": "Fun mode activated — no serious songs allowed!", "emotions": { "Playful": 2, "Celebration": 1 } }
+    ]},
+    { "id": "f6", "slot": "feeling", "question": "How has today treated you so far?", "options": [
+      { "label": "Better than expected", "catchy_line": "Love a good surprise — let's keep the streak going!", "emotions": { "Hope": 2, "Celebration": 1 } },
+      { "label": "Same old routine", "catchy_line": "Let's add some colour to the routine.", "emotions": { "Contemplative": 2 } },
+      { "label": "Pretty rough", "catchy_line": "Rough days build strong hearts — music's got your back.", "emotions": { "Sadness": 1, "Rebellion": 1, "Pathos": 1 } },
+      { "label": "Full of love", "catchy_line": "A love-filled day deserves love-filled songs!", "emotions": { "Romantic": 2, "Affection": 1 } }
+    ]},
+
+    { "id": "a1", "slot": "activity", "question": "What are you up to right now?", "options": [
+      { "label": "Work / Focus", "catchy_line": "Locked-in mode! Let's keep your focus sharp and flowing.", "occasion": { "work": 3 }, "emotions": { "Motivational": 1 } },
+      { "label": "Travel / Commute", "catchy_line": "Window-seat magic starts with the very next track!", "occasion": { "travel": 3 } },
+      { "label": "Devotion / Prayer", "catchy_line": "Pure serenity and timeless grace on the way.", "occasion": { "devotion": 3 }, "emotions": { "Devotion": 2 } },
+      { "label": "Simply chilling", "catchy_line": "No rush, no rules — just pure comfort music.", "occasion": { "simply mere": 3 }, "emotions": { "Contemplative": 1 } }
+    ]},
+    { "id": "a2", "slot": "activity", "question": "Where are you heading — short or long distance?", "options": [
+      { "label": "Short trip nearby", "catchy_line": "Quick ride, crisp tracks — zero skips needed!", "occasion": { "travel": 2 }, "emotions": { "Playful": 1 } },
+      { "label": "Long-distance journey", "catchy_line": "Highway miles hit different with the right soundtrack!", "occasion": { "travel": 3 }, "emotions": { "Longing": 1 } },
+      { "label": "Not going anywhere", "catchy_line": "Cozy spot, curated beats — let's set the room's vibe.", "occasion": { "simply mere": 2 } },
+      { "label": "To the temple", "catchy_line": "A peaceful journey with divine melodies.", "occasion": { "devotion": 3 }, "emotions": { "Devotion": 2 } }
+    ]},
+    { "id": "a3", "slot": "activity", "question": "What would make the next hour perfect?", "options": [
+      { "label": "Getting tasks done", "catchy_line": "Checklist crusher mode — let's go!", "occasion": { "work": 3 }, "emotions": { "Motivational": 1 } },
+      { "label": "A good drive or ride", "catchy_line": "Windows down, volume up!", "occasion": { "travel": 3 }, "emotions": { "Swagger": 1 } },
+      { "label": "Quiet time with God", "catchy_line": "Sacred sounds for a peaceful hour.", "occasion": { "devotion": 3 }, "emotions": { "Devotion": 2 } },
+      { "label": "Doing absolutely nothing", "catchy_line": "The art of doing nothing — perfected with music.", "occasion": { "simply mere": 3 }, "emotions": { "Contemplative": 1 } }
+    ]},
+    { "id": "a4", "slot": "activity", "question": "Where are you listening from?", "options": [
+      { "label": "At my desk", "catchy_line": "Desk DJ reporting for duty!", "occasion": { "work": 2 } },
+      { "label": "On the road / bus / train", "catchy_line": "Every journey needs a soundtrack.", "occasion": { "travel": 3 } },
+      { "label": "Pooja room or temple", "catchy_line": "Divine vibes, coming right up.", "occasion": { "devotion": 3 }, "emotions": { "Devotion": 1 } },
+      { "label": "Couch or bed", "catchy_line": "Comfort zone + comfort songs = perfect.", "occasion": { "simply mere": 3 } }
+    ]},
+    { "id": "a5", "slot": "activity", "question": "What's your plan for the next while?", "options": [
+      { "label": "Study or office work", "catchy_line": "Brain fuel loading — let's ace it!", "occasion": { "work": 3 }, "emotions": { "Inspirational": 1 } },
+      { "label": "Workout or gym", "catchy_line": "Beast mode on — every rep with a beat!", "occasion": { "work": 2 }, "emotions": { "Motivational": 2, "Swagger": 1 } },
+      { "label": "Going out with friends", "catchy_line": "Squad's out — party playlist ready!", "occasion": { "travel": 2 }, "emotions": { "Celebration": 2 } },
+      { "label": "Relaxing at home", "catchy_line": "Home sweet home, songs sweeter.", "occasion": { "simply mere": 2 }, "emotions": { "Affection": 1 } }
+    ]},
+
+    { "id": "e1", "slot": "energy", "question": "How's your energy right now?", "options": [
+      { "label": "Low, need rest", "catchy_line": "Gentle tunes to recharge your batteries.", "emotions": { "Contemplative": 2, "Sadness": 1 } },
+      { "label": "Calm and steady", "catchy_line": "Steady heart, smooth songs.", "emotions": { "Romantic": 1, "Hope": 1, "Contemplative": 1 } },
+      { "label": "Energetic", "catchy_line": "Charged up! Matching your energy beat for beat.", "emotions": { "Celebration": 2, "Motivational": 1 } },
+      { "label": "Restless, can't sit still", "catchy_line": "Let's channel that fire into some mass beats!", "emotions": { "Swagger": 2, "Rebellion": 1 } }
+    ]},
+    { "id": "e2", "slot": "energy", "question": "Do you prefer soothing vocals or heavy beats?", "options": [
+      { "label": "Soothing melodies", "catchy_line": "Silky vocals and timeless warmth on the way!", "emotions": { "Romantic": 2, "Contemplative": 1 } },
+      { "label": "High-energy beats", "catchy_line": "Volume up — rhythm taking full control!", "emotions": { "Swagger": 2, "Celebration": 1 } },
+      { "label": "A balanced mix", "catchy_line": "Best of both worlds coming right up!", "emotions": { "Playful": 1, "Hope": 1 } }
+    ]},
+    { "id": "e3", "slot": "energy", "question": "If this moment had a speed, what would it be?", "options": [
+      { "label": "A slow walk", "catchy_line": "Slow and soulful it is.", "emotions": { "Contemplative": 1, "Longing": 1, "Romantic": 1 } },
+      { "label": "Steady cycling", "catchy_line": "Smooth and steady — songs that keep the pace.", "emotions": { "Hope": 1, "Inspirational": 1 } },
+      { "label": "Full-speed bike ride", "catchy_line": "Zoom zoom! Adrenaline tracks loading.", "emotions": { "Swagger": 2, "Motivational": 1 } },
+      { "label": "Dancing in circles", "catchy_line": "Spin it! Dance floor songs ready.", "emotions": { "Celebration": 2, "Playful": 1 } }
+    ]},
+    { "id": "e4", "slot": "energy", "question": "What volume does your mood want?", "options": [
+      { "label": "Whisper-soft", "catchy_line": "Soft and tender, just for you.", "emotions": { "Romantic": 1, "Longing": 1, "Contemplative": 1 } },
+      { "label": "Normal", "catchy_line": "Just right — easy-listening picks.", "emotions": { "Hope": 1, "Affection": 1 } },
+      { "label": "Loud!", "catchy_line": "Crank it up — the neighbours will thank you!", "emotions": { "Celebration": 2, "Swagger": 1 } },
+      { "label": "Max — let the walls shake", "catchy_line": "Full mass mode — brace for goosebumps!", "emotions": { "Swagger": 2, "Rebellion": 1 } }
+    ]},
+    { "id": "e5", "slot": "energy", "question": "Which would you do right now?", "options": [
+      { "label": "Close my eyes and float", "catchy_line": "Floating on melodies — eyes closed, heart open.", "emotions": { "Contemplative": 2, "Romantic": 1 } },
+      { "label": "Hum along softly", "catchy_line": "Hummable classics coming up!", "emotions": { "Romantic": 1, "Affection": 1, "Nostalgia": 1 } },
+      { "label": "Tap my feet", "catchy_line": "Toe-tapping tunes on the way!", "emotions": { "Playful": 2 } },
+      { "label": "Get up and dance", "catchy_line": "Dance floor's open — let's move!", "emotions": { "Celebration": 2, "Seductive": 1 } }
+    ]},
+
+    { "id": "v1", "slot": "vibe", "question": "Which kind of vibe speaks to you most right now?", "options": [
+      { "label": "Nostalgic 90s / 2000s", "catchy_line": "Time-travelling back to the golden era of melodies!", "emotions": { "Nostalgia": 3 } },
+      { "label": "Mass / Swagger beats", "catchy_line": "Main-character energy unlocked — brace for goosebumps!", "emotions": { "Swagger": 3 } },
+      { "label": "Celebration & fun", "catchy_line": "Good vibes only — let's turn the mood into a festival!", "emotions": { "Celebration": 3 } },
+      { "label": "Soulful and deep", "catchy_line": "Deep songs for a deep heart.", "emotions": { "Pathos": 1, "Longing": 1, "Contemplative": 1 } }
+    ]},
+    { "id": "v2", "slot": "vibe", "question": "Pick a movie moment", "options": [
+      { "label": "Hero entry scene", "catchy_line": "Whistles and claps — entry songs loading!", "emotions": { "Swagger": 3 } },
+      { "label": "Rain-soaked love song", "catchy_line": "Cue the rain and the romance!", "emotions": { "Romantic": 3 } },
+      { "label": "Hero fighting back", "catchy_line": "Rise-up anthems on the way!", "emotions": { "Rebellion": 2, "Inspirational": 1 } },
+      { "label": "Wedding celebration", "catchy_line": "Kalyanam vibes — melam and joy!", "emotions": { "Celebration": 2, "Affection": 1 } }
+    ]},
+    { "id": "v3", "slot": "vibe", "question": "Which colour feels like you right now?", "options": [
+      { "label": "Red", "catchy_line": "Bold and passionate — sizzling songs ahead.", "emotions": { "Seductive": 2, "Romantic": 1 } },
+      { "label": "Blue", "catchy_line": "Blue moods, beautiful songs.", "emotions": { "Sadness": 1, "Longing": 1, "Contemplative": 1 } },
+      { "label": "Yellow", "catchy_line": "Bright and sunny — happy tunes!", "emotions": { "Hope": 1, "Playful": 1, "Celebration": 1 } },
+      { "label": "Saffron", "catchy_line": "Sacred and strong — soulful picks.", "emotions": { "Devotion": 2, "Inspirational": 1 } }
+    ]},
+    { "id": "v4", "slot": "vibe", "question": "What kind of lyrics do you want to hear?", "options": [
+      { "label": "Love and longing", "catchy_line": "Poetry of the heart, coming up.", "emotions": { "Romantic": 2, "Longing": 1 } },
+      { "label": "Never give up", "catchy_line": "Words that lift you higher!", "emotions": { "Inspirational": 2, "Motivational": 1 } },
+      { "label": "Memories of the past", "catchy_line": "Lyrics that take you back home.", "emotions": { "Nostalgia": 2, "Affection": 1 } },
+      { "label": "Prayer and gratitude", "catchy_line": "Grateful hearts, divine songs.", "emotions": { "Devotion": 3 } }
+    ]},
+    { "id": "v5", "slot": "vibe", "question": "Pick a place you'd love to be right now", "options": [
+      { "label": "Beach at sunset", "catchy_line": "Waves, sunset and melody — perfect.", "emotions": { "Romantic": 2, "Contemplative": 1 } },
+      { "label": "Packed concert crowd", "catchy_line": "Crowd's roaring — live energy on!", "emotions": { "Celebration": 2, "Swagger": 1 } },
+      { "label": "Grandma's house", "catchy_line": "Paati's house feelings — warm and nostalgic.", "emotions": { "Nostalgia": 2, "Affection": 1 } },
+      { "label": "Temple at dawn", "catchy_line": "Bells, lamps and divine melodies.", "emotions": { "Devotion": 3 } }
+    ]},
+
+    { "id": "t1", "slot": "time", "time_of_day": ["morning"], "question": "How are you starting this morning?", "options": [
+      { "label": "Fresh & hopeful", "catchy_line": "New day, new songs, new hope!", "emotions": { "Hope": 3 } },
+      { "label": "Rushing to work", "catchy_line": "Speed songs for the morning rush!", "emotions": { "Motivational": 2 }, "occasion": { "work": 1 } },
+      { "label": "Slow, with coffee", "catchy_line": "Filter coffee and soft melodies — bliss.", "emotions": { "Contemplative": 2 } },
+      { "label": "Morning prayer", "catchy_line": "Suprabhatam vibes on the way.", "emotions": { "Devotion": 2 }, "occasion": { "devotion": 2 } }
+    ]},
+    { "id": "t2", "slot": "time", "time_of_day": ["morning"], "question": "What does this morning need?", "options": [
+      { "label": "A positive push", "catchy_line": "Rise and shine — power songs!", "emotions": { "Inspirational": 2, "Motivational": 1 } },
+      { "label": "A calm start", "catchy_line": "Gentle start to a great day.", "emotions": { "Contemplative": 1, "Devotion": 1 } },
+      { "label": "A happy song", "catchy_line": "Smiles before breakfast!", "emotions": { "Playful": 1, "Celebration": 1 } },
+      { "label": "Something soothing", "catchy_line": "Soft songs for a soft morning.", "emotions": { "Romantic": 1, "Hope": 1 } }
+    ]},
+    { "id": "t3", "slot": "time", "time_of_day": ["afternoon"], "question": "How's the afternoon going?", "options": [
+      { "label": "Busy and productive", "catchy_line": "Keep crushing it — focus tracks!", "emotions": { "Motivational": 2 }, "occasion": { "work": 1 } },
+      { "label": "Sleepy after lunch", "catchy_line": "Post-lunch slump? Let's wake you gently.", "emotions": { "Contemplative": 1, "Playful": 1 } },
+      { "label": "Stuck and bored", "catchy_line": "Boredom busters coming up!", "emotions": { "Rebellion": 1, "Playful": 1 } },
+      { "label": "Out and about", "catchy_line": "On the move — travel tunes ready!", "emotions": { "Celebration": 1 }, "occasion": { "travel": 2 } }
+    ]},
+    { "id": "t4", "slot": "time", "time_of_day": ["afternoon"], "question": "Need an afternoon boost?", "options": [
+      { "label": "Yes, wake me up", "catchy_line": "Jolt of energy — here we go!", "emotions": { "Swagger": 1, "Celebration": 1, "Motivational": 1 } },
+      { "label": "Keep it mellow", "catchy_line": "Mellow afternoon, mellow songs.", "emotions": { "Romantic": 1, "Contemplative": 1 } },
+      { "label": "Something fun", "catchy_line": "Fun songs for a fun afternoon!", "emotions": { "Playful": 2 } },
+      { "label": "Something nostalgic", "catchy_line": "Afternoon throwbacks — classic picks!", "emotions": { "Nostalgia": 2 } }
+    ]},
+    { "id": "t5", "slot": "time", "time_of_day": ["evening"], "question": "How's your evening shaping up?", "options": [
+      { "label": "Heading home", "catchy_line": "On the way home — warm songs for the ride.", "emotions": { "Affection": 1 }, "occasion": { "travel": 2 } },
+      { "label": "Going out tonight", "catchy_line": "Night out loading — party mode!", "emotions": { "Celebration": 2, "Seductive": 1 } },
+      { "label": "Evening prayers", "catchy_line": "Lamp-lighting time — divine songs.", "emotions": { "Devotion": 2 }, "occasion": { "devotion": 2 } },
+      { "label": "Finally relaxing", "catchy_line": "You earned this — relax mode on.", "emotions": { "Contemplative": 1, "Romantic": 1 }, "occasion": { "simply mere": 2 } }
+    ]},
+    { "id": "t6", "slot": "time", "time_of_day": ["evening"], "question": "What did today leave you with?", "options": [
+      { "label": "Proud of myself", "catchy_line": "Celebrate your wins — victory songs!", "emotions": { "Inspirational": 2, "Swagger": 1 } },
+      { "label": "Tired but okay", "catchy_line": "Unwind and recharge — soft tunes.", "emotions": { "Contemplative": 1, "Hope": 1 } },
+      { "label": "Missing someone", "catchy_line": "Songs for the one you miss.", "emotions": { "Longing": 2 } },
+      { "label": "A heavy heart", "catchy_line": "Let the music carry some of the weight.", "emotions": { "Pathos": 2, "Sadness": 1 } }
+    ]},
+    { "id": "t7", "slot": "time", "time_of_day": ["night"], "question": "What's keeping you up tonight?", "options": [
+      { "label": "Thinking about someone", "catchy_line": "Late-night thoughts deserve late-night melodies.", "emotions": { "Longing": 2, "Romantic": 1 } },
+      { "label": "Can't switch off from work", "catchy_line": "Night-owl focus songs ready.", "emotions": { "Motivational": 1 }, "occasion": { "work": 2 } },
+      { "label": "Old memories", "catchy_line": "Midnight memory lane — let's walk it.", "emotions": { "Nostalgia": 2, "Pathos": 1 } },
+      { "label": "Just vibing", "catchy_line": "Midnight groove — smooth and slow.", "emotions": { "Seductive": 2, "Playful": 1 } }
+    ]},
+    { "id": "t8", "slot": "time", "time_of_day": ["night"], "question": "How do you want to end your day?", "options": [
+      { "label": "Peaceful and sleepy", "catchy_line": "Lullaby mode — sweet dreams ahead.", "emotions": { "Contemplative": 2 } },
+      { "label": "A late-night groove", "catchy_line": "The night is young — groove on!", "emotions": { "Seductive": 2 } },
+      { "label": "Thinking of loved ones", "catchy_line": "Songs that feel like a goodnight hug.", "emotions": { "Affection": 2, "Longing": 1 } },
+      { "label": "A grateful prayer", "catchy_line": "Ending the day with gratitude.", "emotions": { "Devotion": 2 }, "occasion": { "devotion": 2 } }
+    ]}
+  ],
+
+  "keywords": {
+    "emotions": {
+      "Romantic": ["romantic", "love", "dreamy", "crush", "sweet", "heart", "date"],
+      "Celebration": ["celebrat", "party", "festival", "happy", "joy", "dance", "fun", "excited"],
+      "Swagger": ["swagger", "mass", "boss", "confident", "hero", "attitude", "power"],
+      "Motivational": ["motivat", "work", "focus", "gym", "workout", "energetic", "productive", "goal", "hustle"],
+      "Inspirational": ["inspir", "achieve", "dream big", "rise", "courage"],
+      "Devotion": ["devot", "pray", "temple", "god", "spiritual", "blessed"],
+      "Nostalgia": ["nostalg", "90s", "2000s", "childhood", "college", "memories", "retro"],
+      "Longing": ["longing", "miss", "far away", "waiting", "lonely", "late night"],
+      "Contemplative": ["calm", "peace", "quiet", "think", "chill", "relax"],
+      "Sadness": ["sad", "low", "down", "blue", "upset", "heavy"],
+      "Pathos": ["heartbreak", "pain", "cry", "tears", "broken"],
+      "Hope": ["hope", "fresh", "new start", "optimistic", "bright"],
+      "Affection": ["family", "mom", "amma", "appa", "care", "warm", "home"],
+      "Playful": ["playful", "silly", "laugh", "lighthearted", "funny"],
+      "Rebellion": ["rebel", "fight", "angry", "frustrat", "bold"],
+      "Seductive": ["seductive", "flirty", "midnight", "groove"]
+    },
+    "occasions": {
+      "devotion": ["devot", "pray", "temple", "god", "spiritual"],
+      "work": ["work", "office", "focus", "study", "meeting", "productive"],
+      "travel": ["travel", "drive", "trip", "distance", "commute", "bus", "train", "road"]
+    }
+  },
+
+  "result_lines": {
+    "Affection": "Warm, loving songs — like a hug from home 💛",
+    "Celebration": "Party's on — let the celebration begin! 🎉",
+    "Contemplative": "Calm, thoughtful melodies for a quiet mind 🌿",
+    "Devotion": "Divine melodies to bring peace to your soul 🪔",
+    "Hope": "Bright songs for brighter days ahead ☀️",
+    "Inspirational": "Songs to lift you higher — you've got this! 🚀",
+    "Longing": "Melodies for the hearts that miss someone 🌙",
+    "Motivational": "Power-packed tracks to keep you going 💪",
+    "Nostalgia": "Rewinding to the golden days 📼",
+    "Pathos": "Soulful songs that understand your heart 🕊️",
+    "Playful": "Light, fun songs to keep you smiling 😄",
+    "Rebellion": "Fire-in-the-belly anthems 🔥",
+    "Romantic": "Love is in the air — romantic picks for you 💕",
+    "Sadness": "Gentle songs to keep you company 💙",
+    "Seductive": "Smooth, sultry grooves for the moment ✨",
+    "Swagger": "Mass mode ON — main-character energy! 😎"
+  }
+}
