@@ -208,7 +208,8 @@
         <div class="now-label">▶ Now Playing</div>
         <div class="now-title" id="npTitle">—</div>
         <div class="now-meta" id="npMeta">—</div>
-        <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+        <audio id="audioPlayer" class="hidden" controls style="width:100%; margin:6px 0 12px;"></audio>
+        <div class="progress-wrap" id="simProgressWrap"><div class="progress-fill" id="progressFill"></div></div>
         <div class="player-controls">
           <button class="btn-secondary" id="playPauseBtn" onclick="togglePlayPause()">⏸ Pause</button>
           <button class="btn-secondary" onclick="onSongEnd()">⏭ Next</button>

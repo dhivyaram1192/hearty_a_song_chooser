@@ -29,6 +29,9 @@ let currentOccasion = null;
 let currentRecs = [];
 let playTimer = null, progressPct = 0, isPaused = false, autoSubmitting = false;
 let currentMood = null;
+let audioIndex = {};             // song_name -> "audio/<sno>.mp3"
+let audioUrl = null;             // current blob URL
+let playToken = 0;               // guards against overlapping loads
 let songsDone = 0;               // songs finished since the last check-in
 const CHECK_IN_EVERY = 3;
 
@@ -37,11 +40,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 
 // ── Boot ────────────────────────────────────────────────────────────────────
 async function boot() {
-  const [csv, qdb] = await Promise.all([
+  const [csv, qdb, audio] = await Promise.all([
     fetch("data/songs.csv").then(r => r.text()),
     fetch("data/questions.json").then(r => r.json()),
+    fetch("data/audio.json").then(r => (r.ok ? r.json() : {})).catch(() => ({})),
   ]);
   questionDb = qdb;
+  audioIndex = audio;
   recsys = new SongRecommender(Store);
   recsys.loadData(loadSongs(csv));
   recsys.songs.forEach(s => { emotionCounts[s.song_emotion] = (emotionCounts[s.song_emotion] || 0) + 1; });
@@ -70,6 +75,7 @@ function saveProfile() {
 
 function editProfile() {
   stopAutoTimer();
+  stopAudio();
   $("profileName").value = (Store.getProfile() || {}).name || "";
   $("appView").classList.add("hidden");
   $("authView").classList.remove("hidden");
@@ -88,6 +94,7 @@ function enterApp(profile) {
 
 function showMoodStage() {
   stopAutoTimer();
+  stopAudio();
   $("moodStage").classList.remove("hidden");
   $("playerStage").classList.add("hidden");
   $("nowPlayingCard").classList.add("hidden");
@@ -219,7 +226,45 @@ function playSong(song) {
   $("recListSub").textContent =
     `Ranked by Director > Genre > Period > Occasion & Plays (played "${song.song_name}" ${recsys.getPlayCount(song.song_name)}x)`;
   renderRecommendations(currentRecs, true);
-  startAutoTimer();
+
+  const src = audioIndex[song.song_name];
+  if (src) playAudio(src);
+  else { stopAudio(); startAutoTimer(); }
+}
+
+// ── Real audio (exported from PostgreSQL into mobile/audio/) ────────────────
+async function playAudio(src) {
+  const el = $("audioPlayer");
+  stopAudio();
+  $("simProgressWrap").classList.add("hidden");
+  el.classList.remove("hidden");
+  $("playPauseBtn").textContent = "⏸ Pause";
+  const token = ++playToken;
+  try {
+    // Load as a blob so playback works the same from the offline cache
+    const blob = await fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+    if (token !== playToken) return;   // user already moved to another song
+    audioUrl = URL.createObjectURL(blob);
+    el.src = audioUrl;
+    el.onended = onSongEnd;
+    await el.play().catch(() => { $("playPauseBtn").textContent = "▶ Play"; });
+  } catch {
+    if (token !== playToken) return;
+    stopAudio();
+    startAutoTimer();
+  }
+}
+
+function stopAudio() {
+  playToken++;
+  const el = $("audioPlayer");
+  el.pause();
+  el.onended = null;
+  el.removeAttribute("src");
+  el.load();
+  el.classList.add("hidden");
+  $("simProgressWrap").classList.remove("hidden");
+  if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
 }
 
 function playByIndex(i) { if (currentRecs[i]) playSong(currentRecs[i]); }
@@ -258,6 +303,7 @@ function startAutoTimer() {
 // ── Check-in after every 3 songs ────────────────────────────────────────────
 function onSongEnd() {
   stopAutoTimer();
+  stopAudio();
   songsDone++;
   if (songsDone >= CHECK_IN_EVERY) showCheckIn();
   else playNextTopSong();
@@ -293,6 +339,12 @@ function switchMood(mood) {
 function stopAutoTimer() { if (playTimer) { clearInterval(playTimer); playTimer = null; } }
 
 function togglePlayPause() {
+  const el = $("audioPlayer");
+  if (!el.classList.contains("hidden")) {
+    if (el.paused) { el.play().catch(() => {}); $("playPauseBtn").textContent = "⏸ Pause"; }
+    else { el.pause(); $("playPauseBtn").textContent = "▶ Resume"; }
+    return;
+  }
   isPaused = !isPaused;
   $("playPauseBtn").textContent = isPaused ? "▶ Resume" : "⏸ Pause";
 }
