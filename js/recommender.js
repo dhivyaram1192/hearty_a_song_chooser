@@ -166,17 +166,19 @@ class SongRecommender {
     return this.w1 * d + this.w2 * g + this.w3 * p + this.w4 * o;
   }
 
-  recommend(songName, topK = 10, occasion = null) {
+  // `exclude`: songs already played this session, so "next" never bounces back to them.
+  recommend(songName, topK = 10, occasion = null, exclude = new Set()) {
     const seed = this.songs.find(s => s.song_name === songName);
     if (!seed) throw new Error(`Song '${songName}' not found.`);
     this.recordPlay(songName);
 
+    const allowed = s => s.song_name !== songName && !exclude.has(s.song_name);
     const cid = seed.cluster_id ?? -1;
     const cluster = cid === -1
-      ? this.songs.filter(s => s.song_name !== songName && s.music_director === seed.music_director)
-      : this.songs.filter(s => s.song_name !== songName && s.cluster_id === cid);
+      ? this.songs.filter(s => allowed(s) && s.music_director === seed.music_director)
+      : this.songs.filter(s => allowed(s) && s.cluster_id === cid);
     const clusterNames = new Set(cluster.map(c => c.song_name));
-    const others = this.songs.filter(s => s.song_name !== songName && !clusterNames.has(s.song_name));
+    const others = this.songs.filter(s => allowed(s) && !clusterNames.has(s.song_name));
 
     const score = list => list
       .map(c => ({ ...c, similarity: Math.round(this.similarity(seed, c, occasion) * 100) / 100, play_count: this.getPlayCount(c.song_name) }))

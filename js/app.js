@@ -27,6 +27,7 @@ let currentQuestions = [];
 let selectedAnswers = {};
 let currentOccasion = null;
 let currentRecs = [];
+let sessionPlayed = [];            // song names played this session (oldest first)
 let playTimer = null, progressPct = 0, isPaused = false, autoSubmitting = false;
 let currentMood = null;
 let audioIndex = {};             // song_name -> "audio/<sno>.mp3"
@@ -222,7 +223,12 @@ function playSong(song) {
   $("npTitle").textContent = song.song_name;
   $("npMeta").textContent = [song.movie_name, song.music_director, song.genre, song.period, song.song_emotion].filter(Boolean).join(" · ");
 
-  currentRecs = recsys.recommend(song.song_name, 5, currentOccasion);
+  // Remember what was played this session; skip those when picking what's next
+  sessionPlayed = sessionPlayed.filter(n => n !== song.song_name);
+  sessionPlayed.push(song.song_name);
+  // Keep enough unplayed songs to fill the "next 5"; forget the oldest plays first
+  while (sessionPlayed.length > 1 && recsys.songs.length - sessionPlayed.length < 10) sessionPlayed.shift();
+  currentRecs = recsys.recommend(song.song_name, 5, currentOccasion, new Set(sessionPlayed));
   $("recListHeading").textContent = "⏭ Next 5 Recommended Songs";
   $("recListSub").textContent =
     `Ranked by Director > Genre > Period > Occasion & Plays (played "${song.song_name}" ${recsys.getPlayCount(song.song_name)}x)`;
