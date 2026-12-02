@@ -48,7 +48,8 @@ async function boot() {
   questionDb = qdb;
   audioIndex = audio;
   recsys = new SongRecommender(Store);
-  recsys.loadData(loadSongs(csv));
+  // Only list songs that actually have an audio file on the phone
+  recsys.loadData(loadSongs(csv).filter(s => audioIndex[s.song_name]));
   recsys.songs.forEach(s => { emotionCounts[s.song_emotion] = (emotionCounts[s.song_emotion] || 0) + 1; });
 
   const profile = Store.getProfile();

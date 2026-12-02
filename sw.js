@@ -3,7 +3,7 @@
  * from the phone's cache so the app works with no internet.
  * Bump CACHE_VERSION whenever you change any file, so phones pick up the update.
  */
-const CACHE_VERSION = "hearty-v5";
+const CACHE_VERSION = "hearty-v6";
 const FILES = [
   "./",
   "index.html",

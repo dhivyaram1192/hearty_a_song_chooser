@@ -1,193 +1,66 @@
-﻿song_name,movie_name,release_year,period,music_director,singer_male,singer_female,genre,song_language,type,song_emotion,occasion
-Kadhal Rojave,Roja,1992,1990s,A. R. Rahman,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Longing,sad
-Kadhal Rojave (Karaoke),Roja,1992,1990s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Longing,work
-Kadhal Rojave (Instrumental),Roja,1992,1990s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Longing,work
-Chinna Chinna Aasai,Roja,1992,1990s,A. R. Rahman,-,Minmini,Melody,Tamil,Song,Hope,happy
-Chinna Chinna Aasai (Karaoke),Roja,1992,1990s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Hope,happy
-Chinna Chinna Aasai (Instrumental),Roja,1992,1990s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Hope,happy
-Pudhu Vellai Mazhai,Roja,1992,1990s,A. R. Rahman,Unni Menon,Sujatha,Melody,Tamil,Song,Romantic,travel
-Pudhu Vellai Mazhai (Karaoke),Roja,1992,1990s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,work
-Pudhu Vellai Mazhai (Instrumental),Roja,1992,1990s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,work
-Uyire Uyire,Bombay,1995,1990s,A. R. Rahman,Hariharan,K. S. Chithra,Melody,Tamil,Song,Romantic,casual
-Uyire Uyire (Karaoke),Bombay,1995,1990s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,work
-Uyire Uyire (Instrumental),Bombay,1995,1990s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,work
-Kannalane,Bombay,1995,1990s,A. R. Rahman,Hariharan,K. S. Chithra,Melody,Tamil,Song,Romantic,wedding
-Kannalane (Karaoke),Bombay,1995,1990s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,wedding
-Kannalane (Instrumental),Bombay,1995,1990s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,wedding
-Oruvan Oruvan Mudhalali,Muthu,1995,1990s,A. R. Rahman,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Motivational,motivation
-Oruvan Oruvan Mudhalali (Karaoke),Muthu,1995,1990s,A. R. Rahman,-,-,Mass,Tamil,Karaoke,Motivational,motivation
-Oruvan Oruvan Mudhalali (Instrumental),Muthu,1995,1990s,A. R. Rahman,-,-,Mass,Tamil,Instrumental,Motivational,motivation
-Kadhal Anukkal,Enthiran,2010,2010s,A. R. Rahman,Vijay Prakash,Shreya Ghoshal,Electronic,Tamil,Song,Romantic,casual
-Kadhal Anukkal (Karaoke),Enthiran,2010,2010s,A. R. Rahman,-,-,Electronic,Tamil,Karaoke,Romantic,work
-Kadhal Anukkal (Instrumental),Enthiran,2010,2010s,A. R. Rahman,-,-,Electronic,Tamil,Instrumental,Romantic,work
-Hosanna,Vinnaithandi Varuvaayaa,2010,2010s,A. R. Rahman,Benny Dayal,Suzanne D'Mello,Pop,Tamil,Song,Romantic,travel
-Hosanna (Karaoke),Vinnaithandi Varuvaayaa,2010,2010s,A. R. Rahman,-,-,Pop,Tamil,Karaoke,Romantic,work
-Hosanna (Instrumental),Vinnaithandi Varuvaayaa,2010,2010s,A. R. Rahman,-,-,Pop,Tamil,Instrumental,Romantic,work
-New York Nagaram,Sillunu Oru Kaadhal,2006,2000s,A. R. Rahman,A. R. Rahman,-,Melody,Tamil,Song,Contemplative,focus
-New York Nagaram (Karaoke),Sillunu Oru Kaadhal,2006,2000s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Contemplative,work
-New York Nagaram (Instrumental),Sillunu Oru Kaadhal,2006,2000s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Contemplative,work
-Munbe Vaa,Sillunu Oru Kaadhal,2006,2000s,A. R. Rahman,Naresh Iyer,Shreya Ghoshal,Melody,Tamil,Song,Romantic,wedding
-Munbe Vaa (Karaoke),Sillunu Oru Kaadhal,2006,2000s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,wedding
-Munbe Vaa (Instrumental),Sillunu Oru Kaadhal,2006,2000s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,wedding
-Thalli Pogathey,Achcham Yenbadhu Madamaiyada,2016,2010s,A. R. Rahman,Sid Sriram,-,Melody,Tamil,Song,Romantic,travel
-Thalli Pogathey (Karaoke),Achcham Yenbadhu Madamaiyada,2016,2010s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,work
-Thalli Pogathey (Instrumental),Achcham Yenbadhu Madamaiyada,2016,2010s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,work
-Verithanam,Bigil,2019,2010s,A. R. Rahman,Vijay,-,Mass,Tamil,Song,Swagger,motivation
-Verithanam (Karaoke),Bigil,2019,2010s,A. R. Rahman,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Verithanam (Instrumental),Bigil,2019,2010s,A. R. Rahman,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Neethane,Mersal,2017,2010s,A. R. Rahman,Sid Sriram,Shreya Ghoshal,Melody,Tamil,Song,Romantic,wedding
-Neethane (Karaoke),Mersal,2017,2010s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,wedding
-Neethane (Instrumental),Mersal,2017,2010s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,wedding
-Vaseegara,Minnale,2001,2000s,Harris Jayaraj,-,Bombay Jayashri,Melody,Tamil,Song,Romantic,casual
-Vaseegara (Karaoke),Minnale,2001,2000s,Harris Jayaraj,-,-,Melody,Tamil,Karaoke,Romantic,work
-Vaseegara (Instrumental),Minnale,2001,2000s,Harris Jayaraj,-,-,Melody,Tamil,Instrumental,Romantic,work
-Vennilave Vennilave,Minnale,2001,2000s,Harris Jayaraj,Hariharan,Sadhana Sargam,Melody,Tamil,Song,Romantic,travel
-Vennilave Vennilave (Karaoke),Minnale,2001,2000s,Harris Jayaraj,-,-,Melody,Tamil,Karaoke,Romantic,work
-Vennilave Vennilave (Instrumental),Minnale,2001,2000s,Harris Jayaraj,-,-,Melody,Tamil,Instrumental,Romantic,work
-Nenjukkul Peidhidum,Vaaranam Aayiram,2008,2000s,Harris Jayaraj,Hariharan,-,Melody,Tamil,Song,Romantic,casual
-Nenjukkul Peidhidum (Karaoke),Vaaranam Aayiram,2008,2000s,Harris Jayaraj,-,-,Melody,Tamil,Karaoke,Romantic,work
-Nenjukkul Peidhidum (Instrumental),Vaaranam Aayiram,2008,2000s,Harris Jayaraj,-,-,Melody,Tamil,Instrumental,Romantic,work
-Why This Kolaveri Di,3,2012,2010s,Anirudh Ravichander,Dhanush,-,Pop,Tamil,Song,Sadness,casual
-Why This Kolaveri Di (Karaoke),3,2012,2010s,Anirudh Ravichander,-,-,Pop,Tamil,Karaoke,Sadness,work
-Why This Kolaveri Di (Instrumental),3,2012,2010s,Anirudh Ravichander,-,-,Pop,Tamil,Instrumental,Sadness,work
-Kannazhaga,3,2012,2010s,Anirudh Ravichander,Dhanush,Shruti Haasan,Melody,Tamil,Song,Romantic,casual
-Kannazhaga (Karaoke),3,2012,2010s,Anirudh Ravichander,-,-,Melody,Tamil,Karaoke,Romantic,work
-Kannazhaga (Instrumental),3,2012,2010s,Anirudh Ravichander,-,-,Melody,Tamil,Instrumental,Romantic,work
-Rowdy Baby,Maari 2,2018,2010s,Yuvan Shankar Raja,Dhanush,Dhee,Dance,Tamil,Song,Celebration,happy
-Rowdy Baby (Karaoke),Maari 2,2018,2010s,Yuvan Shankar Raja,-,-,Dance,Tamil,Karaoke,Celebration,happy
-Rowdy Baby (Instrumental),Maari 2,2018,2010s,Yuvan Shankar Raja,-,-,Dance,Tamil,Instrumental,Celebration,happy
-Chellamma,Doctor,2021,2020s,Anirudh Ravichander,Anirudh Ravichander,Jonita Gandhi,Dance,Tamil,Song,Romantic,happy
-Chellamma (Karaoke),Doctor,2021,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Karaoke,Romantic,happy
-Chellamma (Instrumental),Doctor,2021,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Instrumental,Romantic,happy
-Arabic Kuthu,Beast,2022,2020s,Anirudh Ravichander,Anirudh Ravichander,Jonita Gandhi,Dance,Tamil,Song,Celebration,happy
-Arabic Kuthu (Karaoke),Beast,2022,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Karaoke,Celebration,happy
-Arabic Kuthu (Instrumental),Beast,2022,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Instrumental,Celebration,happy
-Jolly O Gymkhana,Beast,2022,2020s,Anirudh Ravichander,Vijay,-,Dance,Tamil,Song,Celebration,happy
-Jolly O Gymkhana (Karaoke),Beast,2022,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Karaoke,Celebration,happy
-Jolly O Gymkhana (Instrumental),Beast,2022,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Instrumental,Celebration,happy
-Kaavaalaa,Jailer,2023,2020s,Anirudh Ravichander,-,Shilpa Rao,Dance,Tamil,Song,Seductive,happy
-Kaavaalaa (Karaoke),Jailer,2023,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Karaoke,Seductive,happy
-Kaavaalaa (Instrumental),Jailer,2023,2020s,Anirudh Ravichander,-,-,Dance,Tamil,Instrumental,Seductive,happy
-Hukum,Jailer,2023,2020s,Anirudh Ravichander,Anirudh Ravichander,-,Mass,Tamil,Song,Swagger,motivation
-Hukum (Karaoke),Jailer,2023,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Hukum (Instrumental),Jailer,2023,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Pathala Pathala,Vikram,2022,2020s,Anirudh Ravichander,Kamal Haasan,-,Mass,Tamil,Song,Celebration,happy
-Pathala Pathala (Karaoke),Vikram,2022,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Karaoke,Celebration,happy
-Pathala Pathala (Instrumental),Vikram,2022,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Instrumental,Celebration,happy
-Aaluma Doluma,Vedalam,2015,2010s,Anirudh Ravichander,Anirudh Ravichander,-,Mass,Tamil,Song,Swagger,motivation
-Aaluma Doluma (Karaoke),Vedalam,2015,2010s,Anirudh Ravichander,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Aaluma Doluma (Instrumental),Vedalam,2015,2010s,Anirudh Ravichander,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Sirikkadhey,Remo,2016,2010s,Anirudh Ravichander,Anirudh Ravichander,-,Melody,Tamil,Song,Romantic,casual
-Sirikkadhey (Karaoke),Remo,2016,2010s,Anirudh Ravichander,-,-,Melody,Tamil,Karaoke,Romantic,work
-Sirikkadhey (Instrumental),Remo,2016,2010s,Anirudh Ravichander,-,-,Melody,Tamil,Instrumental,Romantic,work
-Ranjithame,Varisu,2023,2020s,Thaman S,Vijay,Mansi,Dance,Tamil,Song,Celebration,happy
-Ranjithame (Karaoke),Varisu,2023,2020s,Thaman S,-,-,Dance,Tamil,Karaoke,Celebration,happy
-Ranjithame (Instrumental),Varisu,2023,2020s,Thaman S,-,-,Dance,Tamil,Instrumental,Celebration,happy
-Thee Thalapathy,Varisu,2023,2020s,Thaman S,Silambarasan,-,Mass,Tamil,Song,Swagger,motivation
-Thee Thalapathy (Karaoke),Varisu,2023,2020s,Thaman S,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Thee Thalapathy (Instrumental),Varisu,2023,2020s,Thaman S,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Amma Song,Varisu,2023,2020s,Thaman S,-,K. S. Chithra,Melody,Tamil,Song,Affection,casual
-Amma Song (Karaoke),Varisu,2023,2020s,Thaman S,-,-,Melody,Tamil,Karaoke,Affection,work
-Amma Song (Instrumental),Varisu,2023,2020s,Thaman S,-,-,Melody,Tamil,Instrumental,Affection,work
-Marana Mass,Petta,2019,2010s,Anirudh Ravichander,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Celebration,happy
-Marana Mass (Karaoke),Petta,2019,2010s,Anirudh Ravichander,-,-,Mass,Tamil,Karaoke,Celebration,happy
-Marana Mass (Instrumental),Petta,2019,2010s,Anirudh Ravichander,-,-,Mass,Tamil,Instrumental,Celebration,happy
-Kutti Story,Master,2021,2020s,Anirudh Ravichander,Vijay,-,Pop,Tamil,Song,Inspirational,motivation
-Kutti Story (Karaoke),Master,2021,2020s,Anirudh Ravichander,-,-,Pop,Tamil,Karaoke,Inspirational,motivation
-Kutti Story (Instrumental),Master,2021,2020s,Anirudh Ravichander,-,-,Pop,Tamil,Instrumental,Inspirational,motivation
-Naa Ready,Leo,2023,2020s,Anirudh Ravichander,Vijay,-,Mass,Tamil,Song,Swagger,motivation
-Naa Ready (Karaoke),Leo,2023,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Naa Ready (Instrumental),Leo,2023,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Megham Karukkatha,Thiruchitrambalam,2022,2020s,Anirudh Ravichander,Dhanush,Nithya Menen,Melody,Tamil,Song,Romantic,travel
-Megham Karukkatha (Karaoke),Thiruchitrambalam,2022,2020s,Anirudh Ravichander,-,-,Melody,Tamil,Karaoke,Romantic,work
-Megham Karukkatha (Instrumental),Thiruchitrambalam,2022,2020s,Anirudh Ravichander,-,-,Melody,Tamil,Instrumental,Romantic,work
-Ennadi Maayavi Nee,Vada Chennai,2018,2010s,Santhosh Narayanan,Dhanush,Andrea Jeremiah,Melody,Tamil,Song,Romantic,casual
-Ennadi Maayavi Nee (Karaoke),Vada Chennai,2018,2010s,Santhosh Narayanan,-,-,Melody,Tamil,Karaoke,Romantic,work
-Ennadi Maayavi Nee (Instrumental),Vada Chennai,2018,2010s,Santhosh Narayanan,-,-,Melody,Tamil,Instrumental,Romantic,work
-Neruppu Da,Kabali,2016,2010s,Santhosh Narayanan,Arunraja Kamaraj,-,Mass,Tamil,Song,Rebellion,motivation
-Neruppu Da (Karaoke),Kabali,2016,2010s,Santhosh Narayanan,-,-,Mass,Tamil,Karaoke,Rebellion,motivation
-Neruppu Da (Instrumental),Kabali,2016,2010s,Santhosh Narayanan,-,-,Mass,Tamil,Instrumental,Rebellion,motivation
-Maruvaarthai,Enai Noki Paayum Thota,2019,2010s,Darbuka Siva,Sid Sriram,-,Melody,Tamil,Song,Romantic,sad
-Maruvaarthai (Karaoke),Enai Noki Paayum Thota,2019,2010s,Darbuka Siva,-,-,Melody,Tamil,Karaoke,Romantic,work
-Maruvaarthai (Instrumental),Enai Noki Paayum Thota,2019,2010s,Darbuka Siva,-,-,Melody,Tamil,Instrumental,Romantic,work
-Mudhal Nee Mudivum Nee,Mudhal Nee Mudivum Nee,2021,2020s,Darbuka Siva,Sid Sriram,-,Melody,Tamil,Song,Nostalgia,casual
-Mudhal Nee Mudivum Nee (Karaoke),Mudhal Nee Mudivum Nee,2021,2020s,Darbuka Siva,-,-,Melody,Tamil,Karaoke,Nostalgia,work
-Mudhal Nee Mudivum Nee (Instrumental),Mudhal Nee Mudivum Nee,2021,2020s,Darbuka Siva,-,-,Melody,Tamil,Instrumental,Nostalgia,work
-The Life of Ram,96,2018,2010s,Govind Vasantha,Pradeep Kumar,-,Melody,Tamil,Song,Nostalgia,focus
-The Life of Ram (Karaoke),96,2018,2010s,Govind Vasantha,-,-,Melody,Tamil,Karaoke,Nostalgia,work
-The Life of Ram (Instrumental),96,2018,2010s,Govind Vasantha,-,-,Melody,Tamil,Instrumental,Nostalgia,work
-Ilaya Nila Pozhigiradhe,Payanangal Mudivathillai,1982,1980s,Ilaiyaraaja,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Romantic,travel
-Ilaya Nila Pozhigiradhe (Karaoke),Payanangal Mudivathillai,1982,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Romantic,work
-Ilaya Nila Pozhigiradhe (Instrumental),Payanangal Mudivathillai,1982,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Romantic,work
-Nilaave Vaa,Mouna Ragam,1986,1980s,Ilaiyaraaja,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Longing,sad
-Nilaave Vaa (Karaoke),Mouna Ragam,1986,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Longing,work
-Nilaave Vaa (Instrumental),Mouna Ragam,1986,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Longing,work
-Sundari Kannal Oru Sethi,Thalapathi,1991,1990s,Ilaiyaraaja,S. P. Balasubrahmanyam,S. Janaki,Melody,Tamil,Song,Romantic,casual
-Sundari Kannal Oru Sethi (Karaoke),Thalapathi,1991,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Romantic,work
-Sundari Kannal Oru Sethi (Instrumental),Thalapathi,1991,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Romantic,work
-Chinna Thayaval,Thalapathi,1991,1990s,Ilaiyaraaja,-,S. Janaki,Melody,Tamil,Song,Affection,casual
-Chinna Thayaval (Karaoke),Thalapathi,1991,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Affection,work
-Chinna Thayaval (Instrumental),Thalapathi,1991,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Affection,work
-Janani Janani,Thaai Mookaambikai,1982,1980s,Ilaiyaraaja,Ilaiyaraaja,-,Devotional,Tamil,Song,Devotion,devotion
-Janani Janani (Karaoke),Thaai Mookaambikai,1982,1980s,Ilaiyaraaja,-,-,Devotional,Tamil,Karaoke,Devotion,devotion
-Janani Janani (Instrumental),Thaai Mookaambikai,1982,1980s,Ilaiyaraaja,-,-,Devotional,Tamil,Instrumental,Devotion,devotion
-Kannae Kalaimaane,Moondram Pirai,1982,1980s,Ilaiyaraaja,K. J. Yesudas,-,Melody,Tamil,Song,Pathos,sad
-Kannae Kalaimaane (Karaoke),Moondram Pirai,1982,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Pathos,work
-Kannae Kalaimaane (Instrumental),Moondram Pirai,1982,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Pathos,work
-Kaatril Enthan Geetham,Johnny,1980,1980s,Ilaiyaraaja,-,S. Janaki,Melody,Tamil,Song,Longing,focus
-Kaatril Enthan Geetham (Karaoke),Johnny,1980,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Longing,work
-Kaatril Enthan Geetham (Instrumental),Johnny,1980,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Longing,work
-Aaromale,Vinnaithandi Varuvaayaa,2010,2010s,A. R. Rahman,Alphons Joseph,-,Melody,Tamil,Song,Longing,sad
-Aaromale (Karaoke),Vinnaithandi Varuvaayaa,2010,2010s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Longing,work
-Aaromale (Instrumental),Vinnaithandi Varuvaayaa,2010,2010s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Longing,work
-Nee Singam Dhan,Vendhu Thanindhathu Kaadu,2022,2020s,A. R. Rahman,Silambarasan,-,Mass,Tamil,Song,Motivational,motivation
-Nee Singam Dhan (Karaoke),Vendhu Thanindhathu Kaadu,2022,2020s,A. R. Rahman,-,-,Mass,Tamil,Karaoke,Motivational,motivation
-Nee Singam Dhan (Instrumental),Vendhu Thanindhathu Kaadu,2022,2020s,A. R. Rahman,-,-,Mass,Tamil,Instrumental,Motivational,motivation
-Azhagiye,Kaatru Veliyidai,2017,2010s,A. R. Rahman,Arijit Singh,Shashaa Tirupati,Melody,Tamil,Song,Romantic,travel
-Azhagiye (Karaoke),Kaatru Veliyidai,2017,2010s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,work
-Azhagiye (Instrumental),Kaatru Veliyidai,2017,2010s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,work
-Ennodu Nee Irundhaal,I,2015,2010s,A. R. Rahman,Sid Sriram,Sunitha Sarathy,Melody,Tamil,Song,Romantic,wedding
-Ennodu Nee Irundhaal (Karaoke),I,2015,2010s,A. R. Rahman,-,-,Melody,Tamil,Karaoke,Romantic,wedding
-Ennodu Nee Irundhaal (Instrumental),I,2015,2010s,A. R. Rahman,-,-,Melody,Tamil,Instrumental,Romantic,wedding
-Mannil Indha Kaadhal,Keladi Kanmani,1990,1990s,Ilaiyaraaja,S. P. Balasubrahmanyam,S. Janaki,Melody,Tamil,Song,Romantic,wedding
-Mannil Indha Kaadhal (Karaoke),Keladi Kanmani,1990,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Romantic,wedding
-Mannil Indha Kaadhal (Instrumental),Keladi Kanmani,1990,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Romantic,wedding
-Rakkamma Kaiya Thattu,Thalapathi,1991,1990s,Ilaiyaraaja,S. P. Balasubrahmanyam,Swarnalatha,Folk,Tamil,Song,Celebration,happy
-Rakkamma Kaiya Thattu (Karaoke),Thalapathi,1991,1990s,Ilaiyaraaja,-,-,Folk,Tamil,Karaoke,Celebration,happy
-Rakkamma Kaiya Thattu (Instrumental),Thalapathi,1991,1990s,Ilaiyaraaja,-,-,Folk,Tamil,Instrumental,Celebration,happy
-Kanmani Anbodu Kadhalan,Gunaa,1991,1990s,Ilaiyaraaja,Kamal Haasan,S. Janaki,Melody,Tamil,Song,Romantic,casual
-Kanmani Anbodu Kadhalan (Karaoke),Gunaa,1991,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Romantic,work
-Kanmani Anbodu Kadhalan (Instrumental),Gunaa,1991,1990s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Romantic,work
-Kannana Kanne,Viswasam,2019,2010s,D. Imman,Sid Sriram,-,Melody,Tamil,Song,Affection,wedding
-Kannana Kanne (Karaoke),Viswasam,2019,2010s,D. Imman,-,-,Melody,Tamil,Karaoke,Affection,wedding
-Kannana Kanne (Instrumental),Viswasam,2019,2010s,D. Imman,-,-,Melody,Tamil,Instrumental,Affection,wedding
-Vaathi Coming,Master,2021,2020s,Anirudh Ravichander,Anirudh Ravichander,-,Mass,Tamil,Song,Celebration,happy
-Vaathi Coming (Karaoke),Master,2021,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Karaoke,Celebration,happy
-Vaathi Coming (Instrumental),Master,2021,2020s,Anirudh Ravichander,-,-,Mass,Tamil,Instrumental,Celebration,happy
-Vaa Vaathi,Vaathi,2023,2020s,G. V. Prakash Kumar,-,Swetha Mohan,Melody,Tamil,Song,Romantic,casual
-Vaa Vaathi (Karaoke),Vaathi,2023,2020s,G. V. Prakash Kumar,-,-,Melody,Tamil,Karaoke,Romantic,work
-Vaa Vaathi (Instrumental),Vaathi,2023,2020s,G. V. Prakash Kumar,-,-,Melody,Tamil,Instrumental,Romantic,work
-Sodakku,Thaana Serndha Koottam,2018,2010s,Anirudh Ravichander,Anirudh Ravichander,-,Dance,Tamil,Song,Celebration,happy
-Sodakku (Karaoke),Thaana Serndha Koottam,2018,2010s,Anirudh Ravichander,-,-,Dance,Tamil,Karaoke,Celebration,happy
-Sodakku (Instrumental),Thaana Serndha Koottam,2018,2010s,Anirudh Ravichander,-,-,Dance,Tamil,Instrumental,Celebration,happy
-Naanga Vera Maari,Valimai,2022,2020s,Yuvan Shankar Raja,Yuvan Shankar Raja,-,Mass,Tamil,Song,Swagger,motivation
-Naanga Vera Maari (Karaoke),Valimai,2022,2020s,Yuvan Shankar Raja,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Naanga Vera Maari (Instrumental),Valimai,2022,2020s,Yuvan Shankar Raja,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Paadariyen Padippariyen,Sindhu Bhairavi,1985,1980s,Ilaiyaraaja,K. J. Yesudas,-,Classical,Tamil,Song,Devotion,devotion
-Paadariyen Padippariyen (Karaoke),Sindhu Bhairavi,1985,1980s,Ilaiyaraaja,-,-,Classical,Tamil,Karaoke,Devotion,devotion
-Paadariyen Padippariyen (Instrumental),Sindhu Bhairavi,1985,1980s,Ilaiyaraaja,-,-,Classical,Tamil,Instrumental,Devotion,devotion
-Naan Paadum Mouna Raagam,Idhaya Kovil,1985,1980s,Ilaiyaraaja,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Longing,sad
-Naan Paadum Mouna Raagam (Karaoke),Idhaya Kovil,1985,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Karaoke,Longing,work
-Naan Paadum Mouna Raagam (Instrumental),Idhaya Kovil,1985,1980s,Ilaiyaraaja,-,-,Melody,Tamil,Instrumental,Longing,work
-Google Google,Thuppakki,2012,2010s,Harris Jayaraj,Vijay,Andrea Jeremiah,Dance,Tamil,Song,Playful,happy
-Google Google (Karaoke),Thuppakki,2012,2010s,Harris Jayaraj,-,-,Dance,Tamil,Karaoke,Playful,happy
-Google Google (Instrumental),Thuppakki,2012,2010s,Harris Jayaraj,-,-,Dance,Tamil,Instrumental,Playful,happy
-Naan Autokaaran,Baasha,1995,1990s,Deva,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Swagger,motivation
-Naan Autokaaran (Karaoke),Baasha,1995,1990s,Deva,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Naan Autokaaran (Instrumental),Baasha,1995,1990s,Deva,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Vandhenda Paalkaaran,Annamalai,1992,1990s,Deva,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Swagger,motivation
-Vandhenda Paalkaaran (Karaoke),Annamalai,1992,1990s,Deva,-,-,Mass,Tamil,Karaoke,Swagger,motivation
-Vandhenda Paalkaaran (Instrumental),Annamalai,1992,1990s,Deva,-,-,Mass,Tamil,Instrumental,Swagger,motivation
-Unakenna Venum Sollu,Yennai Arindhaal,2015,2010s,Harris Jayaraj,Sid Sriram,-,Melody,Tamil,Song,Romantic,travel
-Unakenna Venum Sollu (Karaoke),Yennai Arindhaal,2015,2010s,Harris Jayaraj,-,-,Melody,Tamil,Karaoke,Romantic,work
-Unakenna Venum Sollu (Instrumental),Yennai Arindhaal,2015,2010s,Harris Jayaraj,-,-,Melody,Tamil,Instrumental,Romantic,work
+song_name,movie_name,release_year,period,music_director,singer_male,singer_female,genre,song_language,type,song_emotion,occasion
+Kadhal Rojave,Roja,,,A. R. Rahman,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Longing,
+Chinna Chinna Aasai,Roja,,,A. R. Rahman,-,Minmini,Melody,Tamil,Song,Hope,
+Pudhu Vellai Mazhai,Roja,,,A. R. Rahman,Unni Menon,Sujatha,Melody,Tamil,Song,Romantic,
+Uyire Uyire,Bombay,,,A. R. Rahman,Hariharan,K. S. Chithra,Melody,Tamil,Song,Romantic,
+Kannalane,Bombay,,,A. R. Rahman,Hariharan,K. S. Chithra,Melody,Tamil,Song,Romantic,
+Oruvan Oruvan Mudhalali,Muthu,,,A. R. Rahman,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Motivational,
+Kadhal Anukkal,Enthiran,,,A. R. Rahman,Vijay Prakash,Shreya Ghoshal,Electronic,Tamil,Song,Romantic,
+Hosanna,Vinnaithandi Varuvaayaa,,,A. R. Rahman,Benny Dayal,Suzanne D'Mello,Pop,Tamil,Song,Romantic,
+New York Nagaram,Sillunu Oru Kaadhal,,,A. R. Rahman,A. R. Rahman,-,Melody,Tamil,Song,Contemplative,
+Munbe Vaa,Sillunu Oru Kaadhal,,,A. R. Rahman,Naresh Iyer,Shreya Ghoshal,Melody,Tamil,Song,Romantic,
+Thalli Pogathey,Achcham Yenbadhu Madamaiyada,,,A. R. Rahman,Sid Sriram,-,Melody,Tamil,Song,Romantic,
+Verithanam,Bigil,,,A. R. Rahman,Vijay,-,Mass,Tamil,Song,Swagger,
+Neethane,Mersal,,,A. R. Rahman,Sid Sriram,Shreya Ghoshal,Melody,Tamil,Song,Romantic,
+Vaseegara,Minnale,,,Harris Jayaraj,-,Bombay Jayashri,Melody,Tamil,Song,Romantic,
+Vennilave Vennilave,Minnale,,,Harris Jayaraj,Hariharan,Sadhana Sargam,Melody,Tamil,Song,Romantic,
+Nenjukkul Peidhidum,Vaaranam Aayiram,,,Harris Jayaraj,Hariharan,-,Melody,Tamil,Song,Romantic,
+Why This Kolaveri Di,3,,,Anirudh Ravichander,Dhanush,-,Pop,Tamil,Song,Sadness,
+Kannazhaga,3,,,Anirudh Ravichander,Dhanush,Shruti Haasan,Melody,Tamil,Song,Romantic,
+Rowdy Baby,Maari 2,,,Yuvan Shankar Raja,Dhanush,Dhee,Dance,Tamil,Song,Celebration,
+Chellamma,Doctor,,,Anirudh Ravichander,Anirudh Ravichander,Jonita Gandhi,Dance,Tamil,Song,Romantic,
+Arabic Kuthu,Beast,,,Anirudh Ravichander,Anirudh Ravichander,Jonita Gandhi,Dance,Tamil,Song,Celebration,
+Jolly O Gymkhana,Beast,,,Anirudh Ravichander,Vijay,-,Dance,Tamil,Song,Celebration,
+Kaavaalaa,Jailer,,,Anirudh Ravichander,-,Shilpa Rao,Dance,Tamil,Song,Seductive,
+Hukum,Jailer,,,Anirudh Ravichander,Anirudh Ravichander,-,Mass,Tamil,Song,Swagger,
+Pathala Pathala,Vikram,,,Anirudh Ravichander,Kamal Haasan,-,Mass,Tamil,Song,Celebration,
+Aaluma Doluma,Vedalam,,,Anirudh Ravichander,Anirudh Ravichander,-,Mass,Tamil,Song,Swagger,
+Sirikkadhey,Remo,,,Anirudh Ravichander,Anirudh Ravichander,-,Melody,Tamil,Song,Romantic,
+Ranjithame,Varisu,,,Thaman S,Vijay,Mansi,Dance,Tamil,Song,Celebration,
+Thee Thalapathy,Varisu,,,Thaman S,Silambarasan,-,Mass,Tamil,Song,Swagger,
+Amma Song,Varisu,,,Thaman S,-,K. S. Chithra,Melody,Tamil,Song,Affection,
+Marana Mass,Petta,,,Anirudh Ravichander,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Celebration,
+Kutti Story,Master,,,Anirudh Ravichander,Vijay,-,Pop,Tamil,Song,Inspirational,
+Naa Ready,Leo,,,Anirudh Ravichander,Vijay,-,Mass,Tamil,Song,Swagger,
+Megham Karukkatha,Thiruchitrambalam,,,Anirudh Ravichander,Dhanush,Nithya Menen,Melody,Tamil,Song,Romantic,
+Ennadi Maayavi Nee,Vada Chennai,,,Santhosh Narayanan,Dhanush,Andrea Jeremiah,Melody,Tamil,Song,Romantic,
+Neruppu Da,Kabali,,,Santhosh Narayanan,Arunraja Kamaraj,-,Mass,Tamil,Song,Rebellion,
+Maruvaarthai,Enai Noki Paayum Thota,,,Darbuka Siva,Sid Sriram,-,Melody,Tamil,Song,Romantic,
+Mudhal Nee Mudivum Nee,Mudhal Nee Mudivum Nee,,,Darbuka Siva,Sid Sriram,-,Melody,Tamil,Song,Nostalgia,
+The Life of Ram,96,,,Govind Vasantha,Pradeep Kumar,-,Melody,Tamil,Song,Nostalgia,
+Ilaya Nila Pozhigiradhe,Payanangal Mudivathillai,,,Ilaiyaraaja,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Romantic,
+Nilaave Vaa,Mouna Ragam,,,Ilaiyaraaja,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Longing,
+Sundari Kannal Oru Sethi,Thalapathi,,,Ilaiyaraaja,S. P. Balasubrahmanyam,S. Janaki,Melody,Tamil,Song,Romantic,
+Chinna Thayaval,Thalapathi,,,Ilaiyaraaja,-,S. Janaki,Melody,Tamil,Song,Affection,
+Janani Janani,Thaai Mookaambikai,,,Ilaiyaraaja,Ilaiyaraaja,-,Devotional,Tamil,Song,Devotion,
+Kannae Kalaimaane,Moondram Pirai,,,Ilaiyaraaja,K. J. Yesudas,-,Melody,Tamil,Song,Pathos,
+Kaatril Enthan Geetham,Johnny,,,Ilaiyaraaja,-,S. Janaki,Melody,Tamil,Song,Longing,
+Aaromale,Vinnaithandi Varuvaayaa,,,A. R. Rahman,Alphons Joseph,-,Melody,Tamil,Song,Longing,
+Nee Singam Dhan,Vendhu Thanindhathu Kaadu,,,A. R. Rahman,Silambarasan,-,Mass,Tamil,Song,Motivational,
+Azhagiye,Kaatru Veliyidai,,,A. R. Rahman,Arijit Singh,Shashaa Tirupati,Melody,Tamil,Song,Romantic,
+Ennodu Nee Irundhaal,I,,,A. R. Rahman,Sid Sriram,Sunitha Sarathy,Melody,Tamil,Song,Romantic,
+Mannil Indha Kaadhal,Keladi Kanmani,,,Ilaiyaraaja,S. P. Balasubrahmanyam,S. Janaki,Melody,Tamil,Song,Romantic,
+Rakkamma Kaiya Thattu,Thalapathi,,,Ilaiyaraaja,S. P. Balasubrahmanyam,Swarnalatha,Folk,Tamil,Song,Celebration,
+Kanmani Anbodu Kadhalan,Gunaa,,,Ilaiyaraaja,Kamal Haasan,S. Janaki,Melody,Tamil,Song,Romantic,
+Kannana Kanne,Viswasam,,,D. Imman,Sid Sriram,-,Melody,Tamil,Song,Affection,
+Vaathi Coming,Master,,,Anirudh Ravichander,Anirudh Ravichander,-,Mass,Tamil,Song,Celebration,
+Vaa Vaathi,Vaathi,,,G. V. Prakash Kumar,-,Swetha Mohan,Melody,Tamil,Song,Romantic,
+Sodakku,Thaana Serndha Koottam,,,Anirudh Ravichander,Anirudh Ravichander,-,Dance,Tamil,Song,Celebration,
+Naanga Vera Maari,Valimai,,,Yuvan Shankar Raja,Yuvan Shankar Raja,-,Mass,Tamil,Song,Swagger,
+Paadariyen Padippariyen,Sindhu Bhairavi,,,Ilaiyaraaja,K. J. Yesudas,-,Classical,Tamil,Song,Devotion,
+Naan Paadum Mouna Raagam,Idhaya Kovil,,,Ilaiyaraaja,S. P. Balasubrahmanyam,-,Melody,Tamil,Song,Longing,
+Google Google,Thuppakki,,,Harris Jayaraj,Vijay,Andrea Jeremiah,Dance,Tamil,Song,Playful,
+Naan Autokaaran,Baasha,,,Deva,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Swagger,
+Vandhenda Paalkaaran,Annamalai,,,Deva,S. P. Balasubrahmanyam,-,Mass,Tamil,Song,Swagger,
+Unakenna Venum Sollu,Yennai Arindhaal,,,Harris Jayaraj,Sid Sriram,-,Melody,Tamil,Song,Romantic,
+Vaanam Mella,Neethaane En Ponvasantham,2012,2010s,Unknown,Ilaiyaraaja & Bela Shende,-,Classical,Tamil,Song,Affection,work
