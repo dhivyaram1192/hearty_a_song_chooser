@@ -21,6 +21,8 @@ const Store = {
     const all = [s, ...this.getSessions()].slice(0, 20);
     this.set("sessions", all);
   },
+  getFavorites() { const f = this.get("favorites", []); return Array.isArray(f) ? f : []; },
+  saveFavorites(f) { this.set("favorites", f); },
   getRequests() { const r = this.get("requests", []); return Array.isArray(r) ? r : []; },
   saveRequests(r) { this.set("requests", r); },
 };
@@ -38,6 +40,7 @@ let playHistory = [];              // songs in play order, for "Previous"
 let playTimer = null, progressPct = 0, isPaused = false, autoSubmitting = false;
 let currentMood = null;
 let audioIndex = {};               // song_name -> "audio/<sno>.mp3"
+let posterIndex = {};              // movie_name -> "posters/<movie>.jpg"
 let audioUrl = null;               // current blob URL
 let playToken = 0;                 // guards against overlapping loads
 let songsDone = 0;                 // songs finished since the last check-in
@@ -50,11 +53,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 async function boot() {
   hydrateIcons();
   applyThemeUI(document.documentElement.getAttribute("data-theme") || "dark");
-  const [csv, qdb, audio] = await Promise.all([
+  const [csv, qdb, audio, posters] = await Promise.all([
     fetch("data/songs.csv").then(r => r.text()),
     fetch("data/questions.json").then(r => r.json()),
     fetch("data/audio.json").then(r => (r.ok ? r.json() : {})).catch(() => ({})),
+    fetch("data/posters.json").then(r => (r.ok ? r.json() : {})).catch(() => ({})),
   ]);
+  posterIndex = posters || {};
   questionDb = qdb;
   audioIndex = audio || {};
   catalog = loadSongs(csv);
@@ -106,11 +111,13 @@ function enterApp(profile) {
 
 // ── Tabs: Discover / Search / Library ───────────────────────────────────────
 function switchMainTab(tab) {
-  if (!["discover", "search", "library"].includes(tab)) tab = "discover";
-  ["discover", "search", "library"].forEach(t => $(`tabBtn-${t}`).classList.toggle("active", t === tab));
+  if (!["discover", "search", "library", "favorites"].includes(tab)) tab = "discover";
+  ["discover", "search", "library", "favorites"].forEach(t => $(`tabBtn-${t}`).classList.toggle("active", t === tab));
   $("discoverStage").classList.toggle("hidden", tab !== "discover");
   $("searchStage").classList.toggle("hidden", tab !== "search");
   $("libraryStage").classList.toggle("hidden", tab !== "library");
+  $("favStage").classList.toggle("hidden", tab !== "favorites");
+  if (tab === "favorites") renderFavorites();
   if (tab === "library") renderLibrary();
   if (tab === "search") { searchSong(); setTimeout(() => $("searchInput").focus(), 50); }
 }
@@ -122,7 +129,16 @@ function showMoodStage() {
   $("moodStage").classList.remove("hidden");
   $("playerStage").classList.add("hidden");
   $("nowPlayingCard").classList.add("hidden");
+  chooseMoodPath(null);            // always start with "Should I catch the song for you?"
   window.scrollTo(0, 0);
+}
+
+// null = show the question card, "ai" = questions, "direct" = mood chips
+function chooseMoodPath(path) {
+  $("askCard").classList.toggle("hidden", !!path);
+  $("aiPath").classList.toggle("hidden", path !== "ai");
+  $("directPath").classList.toggle("hidden", path !== "direct");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // ── Questions: 2 from data/questions.json + 1 era question ──────────────────
@@ -239,6 +255,7 @@ function pickDirectMood(mood) {
 }
 
 function showMoodPlaylist(mood, occasion, line, songs) {
+  favQueue = [];
   currentMood = mood;
   songsDone = 0;
   hideCheckIn();
@@ -257,6 +274,7 @@ function showMoodPlaylist(mood, occasion, line, songs) {
 
 // Play a single song picked from Search or Library
 function playStandalone(song, label) {
+  favQueue = [];
   if (!song) return;
   currentOccasion = null;
   currentPeriod = null;
@@ -286,6 +304,8 @@ function playSong(song, opts = {}) {
 
   $("nowPlayingCard").classList.remove("hidden");
   $("npTitle").textContent = song.song_name;
+  showNowPlayingPoster(song);
+  $("npFav").innerHTML = heartBtn(song);
   $("npMeta").textContent = [song.movie_name, song.music_director, song.genre, song.period, song.song_emotion].filter(Boolean).join(" · ");
 
   // Remember what was played this session; skip those when picking what's next
@@ -348,13 +368,14 @@ function renderRecommendations(songs, highlightTop) {
     <div class="song-row ${highlightTop && i === 0 ? "top-pick" : ""}" onclick="playByIndex(${i})">
       <div class="song-left">
         <div class="rank-num">${i + 1}</div>
+        ${posterThumb(s)}
         <div>
           <div class="song-name">${esc(s.song_name)}
             ${highlightTop && i === 0 ? '<span class="upnext-tag">Up Next</span>' : ""}</div>
           <div class="song-meta">${esc([s.movie_name, s.music_director, s.genre, s.period, s.occasion].filter(Boolean).join(" · "))}</div>
         </div>
       </div>
-      <div class="play-badge">${icon("equalizer")}${s.play_count || 0}</div>
+      <div class="row-right"><span class="play-badge">${icon("equalizer")}${s.play_count || 0}</span>${heartBtn(s)}</div>
     </div>
   `).join("");
 }
@@ -424,7 +445,14 @@ function togglePlayPause() {
   $("playPauseBtn").innerHTML = isPaused ? icon("play") + "Resume" : icon("pause") + "Pause";
 }
 
-function playNextTopSong() { if (currentRecs.length) playSong(currentRecs[0]); }
+function playNextTopSong() {
+  // "Play all" favourites: go through the queue first, then continue with recommendations
+  while (favQueue.length) {
+    const next = favQueue.shift();
+    if (next && audioIndex[next.song_name]) { playSong(next); return; }
+  }
+  if (currentRecs.length) playSong(currentRecs[0]);
+}
 
 function playPrevSong() {
   const a = $("audioPlayer");
@@ -485,6 +513,22 @@ function setRangeFill(el) {
   syncButtons(); syncTime();
 })();
 
+// ── Movie posters (exported from PostgreSQL into mobile/posters/) ─────────
+function posterUrl(movie) { return (movie && posterIndex[movie]) || ""; }
+function posterThumb(s) {
+  // No poster for this movie -> app icon, so rows stay aligned
+  const src = posterUrl(s && s.movie_name) || "icons/icon-192.png";
+  return `<img class="thumb" src="${esc(src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='icons/icon-192.png'" />`;
+}
+function showNowPlayingPoster(song) {
+  const img = $("npPoster");
+  const src = posterUrl(song.movie_name);
+  img.classList.add("hidden");
+  img.onload = () => img.classList.remove("hidden");
+  img.onerror = () => { img.classList.add("hidden"); img.removeAttribute("src"); };
+  if (src) img.src = src; else img.removeAttribute("src");
+}
+
 // ── Lock screen / notification / headset controls (Media Session API) ──────
 function updateMediaSession(song) {
   if (!("mediaSession" in navigator)) return;
@@ -494,6 +538,7 @@ function updateMediaSession(song) {
       artist: [song.music_director, song.singer_male, song.singer_female].filter(Boolean).join(", ") || "Hearty Music",
       album: song.movie_name || "",
       artwork: [
+        ...(posterUrl(song.movie_name) ? [{ src: new URL(posterUrl(song.movie_name), location.href).href, sizes: "600x600", type: "image/jpeg" }] : []),
         { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
       ],
@@ -579,12 +624,13 @@ function renderSearchResults() {
       <div class="song-row static">
         <div class="song-left">
           <div class="rank-num">${icon(onPhone ? "note" : "disc")}</div>
+          ${posterThumb(s)}
           <div>
             <div class="song-name">${esc(s.song_name)}${s.type && s.type !== "Song" ? ` <span class="upnext-tag">${esc(s.type)}</span>` : ""}</div>
             <div class="song-meta">${esc([s.movie_name, s.music_director, s.genre, s.release_year, s.song_emotion].filter(Boolean).join(" · "))}</div>
           </div>
         </div>
-        <div class="result-actions">${badge}${action}</div>
+        <div class="result-actions">${badge}${action}${heartBtn(s)}</div>
       </div>`;
   }).join("");
 
@@ -657,6 +703,91 @@ async function shareRequests() {
   catch { prompt("Copy this list:", text); }
 }
 
+// ── Favourites (heart) — saved on this phone ────────────────────────────────
+let favQueue = [];            // remaining songs of "Play all"
+let favView = [];             // rows currently shown in the Favourites tab
+
+function isFav(name) {
+  const n = String(name || "").toLowerCase();
+  return Store.getFavorites().some(f => String(f.name || "").toLowerCase() === n);
+}
+
+function heartBtn(s) {
+  if (!s || !s.song_name) return "";
+  const on = isFav(s.song_name);
+  const key = encodeURIComponent(s.song_name).replace(/'/g, "%27");
+  return `<button class="fav-btn ${on ? "on" : ""}" data-fav="${key}" aria-pressed="${on}"
+            aria-label="${on ? "Remove from favourites" : "Add to favourites"}"
+            onclick="toggleFav(event, '${key}')">${icon("heart")}</button>`;
+}
+
+function toggleFav(ev, key) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const name = decodeURIComponent(key);
+  const list = Store.getFavorites();
+  const i = list.findIndex(f => String(f.name || "").toLowerCase() === name.toLowerCase());
+  if (i >= 0) list.splice(i, 1);
+  else list.unshift({ name, added: new Date().toISOString() });
+  Store.saveFavorites(list);
+  const on = i < 0;
+  document.querySelectorAll(`.fav-btn[data-fav="${CSS.escape(key)}"]`).forEach(b => {
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  if (ev && ev.currentTarget) { ev.currentTarget.classList.remove("pop"); void ev.currentTarget.offsetWidth; ev.currentTarget.classList.add("pop"); }
+  if (!$("favStage").classList.contains("hidden")) renderFavorites();
+  else $("favCount").textContent = list.length;
+}
+
+function favoriteSongs() {
+  // Keep the saved order (newest first); details come from the catalogue
+  const byName = new Map(catalog.map(s => [s.song_name.toLowerCase(), s]));
+  return Store.getFavorites()
+    .map(f => byName.get(String(f.name || "").toLowerCase()) || { song_name: f.name, movie_name: "" })
+    .filter(s => s && s.song_name);
+}
+
+function renderFavorites() {
+  const f = $("favFilter").value.trim().toLowerCase();
+  const all = favoriteSongs();
+  favView = all.filter(s => !f || [s.song_name, s.movie_name, s.music_director].some(v => (v || "").toLowerCase().includes(f)));
+  $("favCount").textContent = all.length;
+  $("favPlayAll").disabled = !favView.some(s => audioIndex[s.song_name]);
+  $("favList").innerHTML = favView.length ? favView.map((s, i) => {
+    const onPhone = !!audioIndex[s.song_name];
+    return `
+    <div class="song-row" onclick="playFromFav(${i})">
+      <div class="song-left">
+        <div class="rank-num">${icon(onPhone ? "play" : "waveOff")}</div>
+        ${posterThumb(s)}
+        <div>
+          <div class="song-name">${esc(s.song_name)}</div>
+          <div class="song-meta">${esc([s.movie_name, s.music_director, s.period].filter(Boolean).join(" · "))}${onPhone ? "" : " · not on phone yet"}</div>
+        </div>
+      </div>
+      <div class="row-right">${heartBtn(s)}</div>
+    </div>`;
+  }).join("")
+    : `<p class="muted">${all.length ? "No favourites match the filter." : "No favourites yet — tap the heart on any song."}</p>`;
+}
+
+function playFromFav(i) {
+  const s = favView[i];
+  if (!s) return;
+  if (!audioIndex[s.song_name]) {
+    alert(`"${s.song_name}" isn't on this phone yet. Request it from Search, then sync from your PC.`);
+    return;
+  }
+  playStandalone(s, "From your favourites");
+}
+
+function playAllFavorites() {
+  const playable = favView.filter(s => audioIndex[s.song_name]).sort(() => Math.random() - 0.5);
+  if (!playable.length) return;
+  playStandalone(playable[0], "Your favourites");
+  favQueue = playable.slice(1);   // set after playStandalone (which clears the queue)
+}
+
 // ── Library: songs on this phone ────────────────────────────────────────────
 let libSongs = [];
 function renderLibrary() {
@@ -668,12 +799,13 @@ function renderLibrary() {
     <div class="song-row" onclick="playFromLibrary(${i})">
       <div class="song-left">
         <div class="rank-num">${icon("play")}</div>
+        ${posterThumb(s)}
         <div>
           <div class="song-name">${esc(s.song_name)}</div>
           <div class="song-meta">${esc([s.movie_name, s.music_director, s.period, s.song_emotion].filter(Boolean).join(" · "))}</div>
         </div>
       </div>
-      <div class="play-badge">${icon("equalizer")}${recsys.getPlayCount(s.song_name)}</div>
+      <div class="row-right"><span class="play-badge">${icon("equalizer")}${recsys.getPlayCount(s.song_name)}</span>${heartBtn(s)}</div>
     </div>`).join("") : "<p class='muted'>No songs.</p>";
 }
 function playFromLibrary(i) { playStandalone(libSongs[i], "From your library"); }

@@ -3,14 +3,14 @@
  *
  *  - App files (HTML / JS / data / icons): NETWORK FIRST, so a new version shows up
  *    as soon as the phone is online; falls back to the cache when offline.
- *  - Audio: CACHE FIRST, stored in a separate, long-lived cache ("hearty-audio")
- *    that survives app updates, so songs are downloaded only once.
+ *  - Audio + movie posters: CACHE FIRST, stored in a separate, long-lived cache
+ *    ("hearty-audio") that survives app updates, so they are downloaded only once.
  *  - Installing a new version never waits for audio: songs are cached in the
  *    background afterwards (and also the first time each one is played).
  *
  * Bump CACHE_VERSION whenever you change any app file (phone_sync.py does it).
  */
-const CACHE_VERSION = "hearty-v13";
+const CACHE_VERSION = "hearty-v14";
 const AUDIO_CACHE = "hearty-audio";
 const FILES = [
   "./",
@@ -23,13 +23,14 @@ const FILES = [
   "data/songs.csv",
   "data/questions.json",
   "data/audio.json",
+  "data/posters.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-192.png",
   "icons/icon-maskable-512.png",
 ];
 
-const isAudio = url => /\/audio\/[^/]+\.(mp3|m4a|aac|ogg|wav)$/i.test(new URL(url).pathname);
+const isAudio = url => /\/(audio\/[^/]+\.(mp3|m4a|aac|ogg|wav)|posters\/[^/]+\.(jpe?g|png|webp))$/i.test(new URL(url).pathname);
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -56,9 +57,13 @@ async function cacheAllAudio() {
   audioSyncRunning = true;
   try {
     const shell = await caches.open(CACHE_VERSION);
-    const res = (await shell.match("data/audio.json")) || (await fetch("data/audio.json"));
-    const index = await res.json();
-    const wanted = new Set(Object.values(index).map(p => new URL(p, self.registration.scope).href));
+    const load = async f => {
+      try { return await ((await shell.match(f)) || (await fetch(f))).json(); } catch { return {}; }
+    };
+    const [audioIndex, posterIndex] = await Promise.all([load("data/audio.json"), load("data/posters.json")]);
+    // Posters first: small, and they make the app look complete straight away
+    const wanted = new Set([...Object.values(posterIndex), ...Object.values(audioIndex)]
+      .map(p => new URL(p, self.registration.scope).href));
     const audio = await caches.open(AUDIO_CACHE);
     for (const req of await audio.keys()) if (!wanted.has(req.url)) await audio.delete(req);
     for (const url of wanted) {

@@ -134,6 +134,37 @@
     /* Tabs */
     .main-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 16px;
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    /* "Should I catch the song for you?" choice */
+    .ask-card { text-align: center; padding: 30px 18px 26px; border-radius: 20px; margin-bottom: 16px;
+      background: var(--player-grad); border: 1px solid var(--player-border); box-shadow: var(--shadow); animation: askIn .35s ease; }
+    @keyframes askIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .ask-orb { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--btn-grad); color: var(--on-accent); box-shadow: 0 0 0 9px var(--accent-soft); }
+    .ask-orb .ic { width: 2em; height: 2em; margin: 0; }
+    .ask-card h2 { font-size: 1.35rem; color: var(--strong); margin-bottom: 8px; }
+    .ask-card p { color: var(--muted); font-size: 0.92rem; margin: 0 auto 20px; line-height: 1.45; }
+    .ask-actions { display: grid; gap: 10px; }
+    .ask-actions button { padding: 14px; font-size: 1rem; border-radius: 12px; justify-content: center; }
+    .ask-actions .btn-secondary { font-weight: 600; }
+    .path-back { display: flex; justify-content: flex-end; margin: -4px 0 10px; }
+    .link-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.85rem; padding: 4px 2px; }
+
+    /* Favourite (heart) buttons */
+    .fav-btn { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 50%;
+               color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+    .fav-btn .ic { margin: 0; width: 1.35em; height: 1.35em; }
+    .fav-btn.on { color: #ff5c8a; }
+    .fav-btn.on .ic { fill: currentColor; }
+    @keyframes pop { 50% { transform: scale(1.35); } }
+    .fav-btn.pop { animation: pop .3s ease; }
+    .np-title-row { display: flex; align-items: center; gap: 6px; }
+    .np-title-row .fav-btn .ic { width: 1.55em; height: 1.55em; }
+    .row-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .main-tab .ic { margin-right: 4px; }
+    @media (max-width: 440px) {
+      .main-tab { font-size: 0.82rem; padding: 10px 2px; min-width: 0; white-space: nowrap; }
+      .main-tab .ic { display: none; }   /* 4 tabs: text only on narrow phones */
+    }
     .main-tab { flex: 1; display: flex; align-items: center; justify-content: center;
       padding: 10px 6px; border: none; border-radius: 10px; background: transparent;
       color: var(--muted); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
@@ -161,6 +192,13 @@
     /* Player */
     .player-card { background: var(--player-grad); border: 1px solid var(--player-border); box-shadow: var(--shadow);
                    border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    /* Movie posters */
+    .np-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+    .np-head-text { min-width: 0; }
+    .np-poster { width: 92px; height: 92px; border-radius: 12px; object-fit: cover; flex-shrink: 0;
+                 border: 1px solid var(--player-border); box-shadow: 0 8px 22px rgba(0,0,0,0.35); background: var(--card); }
+    .thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+             border: 1px solid var(--border); background: var(--card); }
     .now-label { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent-2); }
     .now-title { font-size: 1.35rem; font-weight: 700; margin: 6px 0; color: var(--strong); }
     .now-meta { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
@@ -311,6 +349,7 @@
       <button class="main-tab active" id="tabBtn-discover" onclick="switchMainTab('discover')"><i data-icon="sparkles"></i>Discover</button>
       <button class="main-tab" id="tabBtn-search" onclick="switchMainTab('search')"><i data-icon="search"></i>Search</button>
       <button class="main-tab" id="tabBtn-library" onclick="switchMainTab('library')"><i data-icon="library"></i>Library</button>
+      <button class="main-tab" id="tabBtn-favorites" onclick="switchMainTab('favorites')"><i data-icon="heart"></i>Favourites</button>
     </nav>
 
     <!-- TAB: Search -->
@@ -336,6 +375,18 @@
     </div>
 
     <!-- TAB: Library (songs on this phone) -->
+    <!-- TAB: Favourites (saved on this phone) -->
+    <div id="favStage" class="hidden">
+      <div class="section-card">
+        <div class="section-title">
+          <span><i data-icon="heart"></i> My Favourites <span class="pill" id="favCount">0</span></span>
+          <button class="btn-secondary" id="favPlayAll" onclick="playAllFavorites()"><i data-icon="play"></i>Play all</button>
+        </div>
+        <input type="text" id="favFilter" placeholder="Filter favourites…" oninput="renderFavorites()" style="margin-bottom:12px;" />
+        <div class="song-list" id="favList"></div>
+      </div>
+    </div>
+
     <div id="libraryStage" class="hidden">
       <div class="section-card">
         <div class="section-title">
@@ -350,6 +401,20 @@
     <!-- TAB: Discover -->
     <div id="discoverStage">
       <div id="moodStage">
+        <!-- Step 1: ask how to pick the music -->
+        <div class="ask-card" id="askCard">
+          <div class="ask-orb"><i data-icon="headphones"></i></div>
+          <h2>Hey, should I catch the song for you?</h2>
+          <p>Say yes and I'll ask 3 quick questions to read your mood, then play the right songs. Or pick a mood yourself.</p>
+          <div class="ask-actions">
+            <button class="btn-primary" onclick="chooseMoodPath('ai')"><i data-icon="sparkles"></i>Yes, catch it for me</button>
+            <button class="btn-secondary" onclick="chooseMoodPath('direct')"><i data-icon="heart"></i>No, I'll pick my mood</button>
+          </div>
+        </div>
+
+        <!-- Step 2a (Yes): questions -->
+        <div id="aiPath" class="hidden">
+        <div class="path-back"><button class="link-btn" onclick="chooseMoodPath('direct')">I'd rather pick my mood →</button></div>
         <div class="section-card">
           <div class="section-title">
             <span><i data-icon="wand"></i> Answer 3 quick questions</span>
@@ -358,10 +423,15 @@
           <div style="margin-bottom:14px;"><button class="btn-secondary" onclick="loadQuestions()"><i data-icon="refresh"></i>New questions</button></div>
           <div id="questionsContainer"></div>
         </div>
+        </div>
 
+        <!-- Step 2b (No): pick a mood directly -->
+        <div id="directPath" class="hidden">
+        <div class="path-back"><button class="link-btn" onclick="chooseMoodPath('ai')">Let Hearty catch it instead →</button></div>
         <div class="section-card">
-          <div class="section-title"><span><i data-icon="heart"></i> Or pick your mood directly</span></div>
+          <div class="section-title"><span><i data-icon="heart"></i> Select your mood</span></div>
           <div class="mood-grid" id="directMoodGrid"></div>
+        </div>
         </div>
       </div>
 
@@ -375,9 +445,17 @@
         </div>
 
         <div id="nowPlayingCard" class="player-card hidden">
-          <div class="now-label"><i data-icon="equalizer"></i> Now Playing</div>
-          <div class="now-title" id="npTitle">—</div>
-          <div class="now-meta" id="npMeta">—</div>
+          <div class="np-head">
+            <img class="np-poster hidden" id="npPoster" alt="" />
+            <div class="np-head-text">
+              <div class="now-label"><i data-icon="equalizer"></i> Now Playing</div>
+              <div class="np-title-row">
+                <div class="now-title" id="npTitle">—</div>
+                <span id="npFav"></span>
+              </div>
+              <div class="now-meta" id="npMeta">—</div>
+            </div>
+          </div>
           <audio id="audioPlayer" class="hidden" preload="metadata"></audio>
           <!-- Themed player: shown whenever #audioPlayer is not .hidden -->
           <div class="np-player">
@@ -406,7 +484,7 @@
           <div class="player-controls">
             <button class="btn-primary" style="width:auto" onclick="continueSameMood()"><i data-icon="play"></i>Continue same mood</button>
             <button class="btn-secondary" onclick="toggleCheckInMoods()"><i data-icon="refresh"></i>Change mood</button>
-            <button class="btn-secondary" onclick="showMoodStage(); loadQuestions();"><i data-icon="chat"></i>Answer questions</button>
+            <button class="btn-secondary" onclick="showMoodStage(); chooseMoodPath('ai'); loadQuestions();"><i data-icon="chat"></i>Answer questions</button>
           </div>
           <div id="checkInMoods" class="mood-grid hidden" style="margin-top:14px;"></div>
         </div>
