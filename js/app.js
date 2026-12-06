@@ -9,7 +9,9 @@ const Store = {
     try { return JSON.parse(localStorage.getItem("hearty." + key)) ?? fallback; }
     catch { return fallback; }
   },
-  set(key, val) { localStorage.setItem("hearty." + key, JSON.stringify(val)); },
+  set(key, val) {
+    try { localStorage.setItem("hearty." + key, JSON.stringify(val)); } catch { /* storage full / private mode */ }
+  },
   getPlays() { return this.get("plays", {}); },
   savePlays(p) { this.set("plays", p); },
   getProfile() { return this.get("profile", null); },
@@ -19,21 +21,26 @@ const Store = {
     const all = [s, ...this.getSessions()].slice(0, 20);
     this.set("sessions", all);
   },
+  getRequests() { const r = this.get("requests", []); return Array.isArray(r) ? r : []; },
+  saveRequests(r) { this.set("requests", r); },
 };
 
 // ── State ───────────────────────────────────────────────────────────────────
 let recsys, questionDb, emotionCounts = {};
+let catalog = [];                  // every song in data/songs.csv (with or without audio)
 let currentQuestions = [];
 let selectedAnswers = {};
 let currentOccasion = null;
+let currentPeriod = null;          // preferred era from the quiz, e.g. "1990s"
 let currentRecs = [];
 let sessionPlayed = [];            // song names played this session (oldest first)
+let playHistory = [];              // songs in play order, for "Previous"
 let playTimer = null, progressPct = 0, isPaused = false, autoSubmitting = false;
 let currentMood = null;
-let audioIndex = {};             // song_name -> "audio/<sno>.mp3"
-let audioUrl = null;             // current blob URL
-let playToken = 0;               // guards against overlapping loads
-let songsDone = 0;               // songs finished since the last check-in
+let audioIndex = {};               // song_name -> "audio/<sno>.mp3"
+let audioUrl = null;               // current blob URL
+let playToken = 0;                 // guards against overlapping loads
+let songsDone = 0;                 // songs finished since the last check-in
 const CHECK_IN_EVERY = 3;
 
 const $ = id => document.getElementById(id);
@@ -41,16 +48,19 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 
 // ── Boot ────────────────────────────────────────────────────────────────────
 async function boot() {
+  hydrateIcons();
+  applyThemeUI(document.documentElement.getAttribute("data-theme") || "dark");
   const [csv, qdb, audio] = await Promise.all([
     fetch("data/songs.csv").then(r => r.text()),
     fetch("data/questions.json").then(r => r.json()),
     fetch("data/audio.json").then(r => (r.ok ? r.json() : {})).catch(() => ({})),
   ]);
   questionDb = qdb;
-  audioIndex = audio;
+  audioIndex = audio || {};
+  catalog = loadSongs(csv);
   recsys = new SongRecommender(Store);
-  // Only list songs that actually have an audio file on the phone
-  recsys.loadData(loadSongs(csv).filter(s => audioIndex[s.song_name]));
+  // Recommendations only use songs that actually have an audio file on the phone
+  recsys.loadData(catalog.filter(s => audioIndex[s.song_name]));
   recsys.songs.forEach(s => { emotionCounts[s.song_emotion] = (emotionCounts[s.song_emotion] || 0) + 1; });
 
   const profile = Store.getProfile();
@@ -60,10 +70,10 @@ async function boot() {
 
 function getHeartyWish() {
   const hr = new Date().getHours();
-  if (hr >= 5 && hr < 12) return "Good morning! Wishing you a great day ahead ☀️";
-  if (hr >= 12 && hr < 17) return "Good afternoon! Hope your day is going great 🌤️";
-  if (hr >= 17 && hr < 21) return "Good evening! Hope you're unwinding nicely 🌆";
-  return "Hope your day went good! Let's wind down tonight 🌙";
+  if (hr >= 5 && hr < 12) return "Good morning! Wishing you a great day ahead";
+  if (hr >= 12 && hr < 17) return "Good afternoon! Hope your day is going great";
+  if (hr >= 17 && hr < 21) return "Good evening! Hope you're unwinding nicely";
+  return "Hope your day went good! Let's wind down tonight";
 }
 
 // ── Profile (replaces login/register) ───────────────────────────────────────
@@ -86,27 +96,39 @@ function editProfile() {
 function enterApp(profile) {
   $("authView").classList.add("hidden");
   $("appView").classList.remove("hidden");
-  $("userBadge").textContent = `👤 ${profile.name}`;
-  $("heartyGreeting").textContent = `Hi ${profile.name}, I'm Hearty! 💜`;
+  $("userBadge").innerHTML = `${icon("user")}${esc(profile.name)}`;
+  $("heartyGreeting").innerHTML = `Hi ${esc(profile.name)}, I'm Hearty! ${icon("heart")}`;
   $("heartyWish").textContent = getHeartyWish();
   showMoodStage();
   loadQuestions();
   loadDirectEmotions();
 }
 
+// ── Tabs: Discover / Search / Library ───────────────────────────────────────
+function switchMainTab(tab) {
+  if (!["discover", "search", "library"].includes(tab)) tab = "discover";
+  ["discover", "search", "library"].forEach(t => $(`tabBtn-${t}`).classList.toggle("active", t === tab));
+  $("discoverStage").classList.toggle("hidden", tab !== "discover");
+  $("searchStage").classList.toggle("hidden", tab !== "search");
+  $("libraryStage").classList.toggle("hidden", tab !== "library");
+  if (tab === "library") renderLibrary();
+  if (tab === "search") { searchSong(); setTimeout(() => $("searchInput").focus(), 50); }
+}
+
 function showMoodStage() {
   stopAutoTimer();
   stopAudio();
+  switchMainTab("discover");
   $("moodStage").classList.remove("hidden");
   $("playerStage").classList.add("hidden");
   $("nowPlayingCard").classList.add("hidden");
   window.scrollTo(0, 0);
 }
 
-// ── Questions (from data/questions.json) ────────────────────────────────────
+// ── Questions: 2 from data/questions.json + 1 era question ──────────────────
 function loadQuestions() {
   const last = Store.getSessions()[0];
-  currentQuestions = selectQuestions(questionDb, last ? last.mood : null);
+  currentQuestions = selectQuestions(questionDb, last ? last.mood : null, recsys.getAllPeriods());
   selectedAnswers = {};
   autoSubmitting = false;
   renderQuestions();
@@ -116,7 +138,7 @@ function updateQAProgress() {
   const total = currentQuestions.length;
   const answered = Object.keys(selectedAnswers).length;
   $("qaProgress").textContent = `${answered} / ${total} answered`;
-  return answered >= total;
+  return total > 0 && answered >= total;
 }
 
 function renderQuestions() {
@@ -130,7 +152,7 @@ function renderQuestions() {
         `).join("")}
       </div>
       <div class="custom-row">
-        <input type="text" id="custom-${qi}" placeholder="Not listed? Type your own answer..."
+        <input type="text" id="custom-${qi}" placeholder="${q.slot === "era" ? "Or type a year, e.g. 1995 or 90s" : "Not listed? Type your own answer..."}"
                onkeydown="if(event.key==='Enter') submitCustomOption(${qi})" />
         <button class="btn-secondary" onclick="submitCustomOption(${qi})">Use</button>
       </div>
@@ -148,12 +170,13 @@ function afterAnswer() {
 
 function selectOption(qi, oi) {
   const q = currentQuestions[qi];
-  const opt = q.options[oi];
+  const opt = q && q.options[oi];
+  if (!opt) return;
   selectedAnswers[qi] = { question: q.question, answer: opt.label, option: opt, lastMood: q.lastMood };
   q.options.forEach((_, i) => $(`opt-${qi}-${i}`).classList.toggle("selected", i === oi));
   $(`custom-${qi}`).value = "";
   const el = $(`catchy-${qi}`);
-  el.textContent = `💬 ${opt.catchy_line}`;
+  el.innerHTML = `${icon("sparkles")} ${esc(opt.catchy_line)}`;
   el.classList.remove("hidden");
   afterAnswer();
 }
@@ -161,28 +184,42 @@ function selectOption(qi, oi) {
 function submitCustomOption(qi) {
   const q = currentQuestions[qi];
   const val = $(`custom-${qi}`).value.trim();
-  if (!val) return;
+  if (!q || !val) return;
   selectedAnswers[qi] = { question: q.question, answer: val, custom: val };
   q.options.forEach((_, i) => $(`opt-${qi}-${i}`).classList.remove("selected"));
   const el = $(`catchy-${qi}`);
-  el.textContent = `💬 Got it — "${val}"! Hearty noted that down for you.`;
+  if (q.slot === "era") {
+    const p = parsePeriod(val, recsys.getAllPeriods());
+    el.innerHTML = `${icon("sparkles")} ${p ? `Got it — ${esc(p)} songs first!` : "Got it — mixing every era for you!"}`;
+  } else {
+    el.innerHTML = `${icon("sparkles")} Got it — "${esc(val)}"! Hearty noted that down for you.`;
+  }
   el.classList.remove("hidden");
   afterAnswer();
+}
+
+function preferredPeriodFrom(answers) {
+  const a = answers.find(x => x.question === ERA_QUESTION_TEXT);
+  if (!a) return null;
+  if (a.option) return a.option.period || null;
+  return parsePeriod(a.custom, recsys.getAllPeriods());
 }
 
 function submitAnswers() {
   const answers = currentQuestions.map((_, qi) => selectedAnswers[qi]).filter(Boolean);
   const result = detectMood(questionDb, answers, recsys.getAllEmotions(), emotionCounts);
+  currentPeriod = preferredPeriodFrom(answers);
 
   Store.addSession({
     date: new Date().toISOString(),
     mood: result.mood,
     occasion: result.occasion,
+    period: currentPeriod,
     qa: answers.map(a => ({ question: a.question, answer: a.answer })),
   });
 
   currentOccasion = result.occasion;
-  const recs = recsys.recommendByMood(result.mood, 10, result.occasion);
+  const recs = recsys.recommendByMood(result.mood, 10, result.occasion, currentPeriod);
   showMoodPlaylist(result.mood, result.occasion, result.catchy_line, recs);
   if (recs.length) playSong(recs[0]);
 }
@@ -195,6 +232,7 @@ function loadDirectEmotions() {
 
 function pickDirectMood(mood) {
   currentOccasion = null;
+  currentPeriod = null;
   showMoodPlaylist(mood, "direct pick",
     `You picked ${mood} — here are 10 hand-picked songs to start!`,
     recsys.recommendByMood(mood, 10));
@@ -204,21 +242,48 @@ function showMoodPlaylist(mood, occasion, line, songs) {
   currentMood = mood;
   songsDone = 0;
   hideCheckIn();
+  switchMainTab("discover");
   $("moodStage").classList.add("hidden");
   $("playerStage").classList.remove("hidden");
   $("detectedMoodLabel").textContent = `Detected Mood: ${mood}`;
   $("detectedCatchyLine").textContent = line || "";
-  $("occasionPill").textContent = `Occasion: ${occasion || "simply mere"}`;
-  $("recListHeading").textContent = `🎶 Top ${songs.length} Songs for "${mood}"`;
+  $("occasionPill").textContent = `Occasion: ${occasion || "simply mere"}${currentPeriod ? ` · Era: ${currentPeriod}` : ""}`;
+  $("recListHeading").innerHTML = `${icon("note")} Top ${songs.length} Songs for "${esc(mood)}"`;
   $("recListSub").textContent = "Tap a song to play & load the next 5 similar songs";
   currentRecs = songs;
   renderRecommendations(songs, false);
   window.scrollTo(0, 0);
 }
 
+// Play a single song picked from Search or Library
+function playStandalone(song, label) {
+  if (!song) return;
+  currentOccasion = null;
+  currentPeriod = null;
+  currentMood = song.song_emotion || null;
+  songsDone = 0;
+  hideCheckIn();
+  switchMainTab("discover");
+  $("moodStage").classList.add("hidden");
+  $("playerStage").classList.remove("hidden");
+  $("detectedMoodLabel").textContent = label;
+  $("detectedCatchyLine").textContent = "";
+  $("occasionPill").textContent = song.song_emotion || "";
+  playSong(song);
+  window.scrollTo(0, 0);
+}
+
 // ── Player ──────────────────────────────────────────────────────────────────
-function playSong(song) {
+function playSong(song, opts = {}) {
+  if (!song || !song.song_name) return;
   stopAutoTimer();
+  if (!opts.fromHistory) {
+    const last = playHistory[playHistory.length - 1];
+    if (!last || last.song_name !== song.song_name) playHistory.push(song);
+    if (playHistory.length > 100) playHistory.shift();
+  }
+  updateMediaSession(song);
+
   $("nowPlayingCard").classList.remove("hidden");
   $("npTitle").textContent = song.song_name;
   $("npMeta").textContent = [song.movie_name, song.music_director, song.genre, song.period, song.song_emotion].filter(Boolean).join(" · ");
@@ -228,8 +293,10 @@ function playSong(song) {
   sessionPlayed.push(song.song_name);
   // Keep enough unplayed songs to fill the "next 5"; forget the oldest plays first
   while (sessionPlayed.length > 1 && recsys.songs.length - sessionPlayed.length < 10) sessionPlayed.shift();
-  currentRecs = recsys.recommend(song.song_name, 5, currentOccasion, new Set(sessionPlayed));
-  $("recListHeading").textContent = "⏭ Next 5 Recommended Songs";
+  try {
+    currentRecs = recsys.recommend(song.song_name, 5, currentOccasion, new Set(sessionPlayed), currentPeriod);
+  } catch { currentRecs = []; }
+  $("recListHeading").innerHTML = `${icon("next")} Next 5 Recommended Songs`;
   $("recListSub").textContent =
     `Ranked by Director > Genre > Period > Occasion & Plays (played "${song.song_name}" ${recsys.getPlayCount(song.song_name)}x)`;
   renderRecommendations(currentRecs, true);
@@ -245,7 +312,6 @@ async function playAudio(src) {
   stopAudio();
   $("simProgressWrap").classList.add("hidden");
   el.classList.remove("hidden");
-  $("playPauseBtn").textContent = "⏸ Pause";
   const token = ++playToken;
   try {
     // Load as a blob so playback works the same from the offline cache
@@ -254,7 +320,7 @@ async function playAudio(src) {
     audioUrl = URL.createObjectURL(blob);
     el.src = audioUrl;
     el.onended = onSongEnd;
-    await el.play().catch(() => { $("playPauseBtn").textContent = "▶ Play"; });
+    await el.play().catch(() => { /* autoplay blocked: the play button shows "play" */ });
   } catch {
     if (token !== playToken) return;
     stopAudio();
@@ -288,7 +354,7 @@ function renderRecommendations(songs, highlightTop) {
           <div class="song-meta">${esc([s.movie_name, s.music_director, s.genre, s.period, s.occasion].filter(Boolean).join(" · "))}</div>
         </div>
       </div>
-      <div class="play-badge">▶ ${s.play_count || 0}</div>
+      <div class="play-badge">${icon("equalizer")}${s.play_count || 0}</div>
     </div>
   `).join("");
 }
@@ -297,7 +363,7 @@ function startAutoTimer() {
   stopAutoTimer();
   isPaused = false;
   progressPct = 0;
-  $("playPauseBtn").textContent = "⏸ Pause";
+  $("playPauseBtn").innerHTML = icon("pause") + "Pause";
   $("progressFill").style.width = "0%";
   playTimer = setInterval(() => {
     if (isPaused) return;
@@ -317,7 +383,7 @@ function onSongEnd() {
 }
 
 function showCheckIn() {
-  $("checkInTitle").textContent = `${songsDone} songs of "${currentMood}" done!`;
+  $("checkInTitle").textContent = currentMood ? `${songsDone} songs of "${currentMood}" done!` : `${songsDone} songs done!`;
   $("checkInMoods").innerHTML = recsys.getAllEmotions()
     .filter(m => m !== currentMood)
     .map(m => `<button class="mood-chip" onclick="switchMood('${esc(m)}')">${esc(m)}</button>`).join("");
@@ -338,6 +404,7 @@ function continueSameMood() {
 
 function switchMood(mood) {
   currentOccasion = null;
+  currentPeriod = null;
   const recs = recsys.recommendByMood(mood, 10);
   showMoodPlaylist(mood, "direct pick", `Switched to ${mood} — fresh vibes coming up!`, recs);
   if (recs.length) playSong(recs[0]);
@@ -348,15 +415,268 @@ function stopAutoTimer() { if (playTimer) { clearInterval(playTimer); playTimer 
 function togglePlayPause() {
   const el = $("audioPlayer");
   if (!el.classList.contains("hidden")) {
-    if (el.paused) { el.play().catch(() => {}); $("playPauseBtn").textContent = "⏸ Pause"; }
-    else { el.pause(); $("playPauseBtn").textContent = "▶ Resume"; }
+    // Button icons are updated by the audio element's play / pause events
+    if (el.paused) el.play().catch(() => {});
+    else el.pause();
     return;
   }
   isPaused = !isPaused;
-  $("playPauseBtn").textContent = isPaused ? "▶ Resume" : "⏸ Pause";
+  $("playPauseBtn").innerHTML = isPaused ? icon("play") + "Resume" : icon("pause") + "Pause";
 }
 
 function playNextTopSong() { if (currentRecs.length) playSong(currentRecs[0]); }
+
+function playPrevSong() {
+  const a = $("audioPlayer");
+  // Like any music app: more than 3 s in -> restart this song; otherwise go to the previous one
+  if (!a.classList.contains("hidden") && a.currentTime > 3) { a.currentTime = 0; return; }
+  if (playHistory.length < 2) { if (!a.classList.contains("hidden")) a.currentTime = 0; return; }
+  playHistory.pop();
+  hideCheckIn();
+  playSong(playHistory[playHistory.length - 1], { fromHistory: true });
+}
+
+function skipBy(sec) {
+  const a = $("audioPlayer");
+  if (a.classList.contains("hidden")) {
+    if (!playTimer) return;
+    progressPct = Math.max(0, Math.min(99, progressPct + sec * 8));
+    $("progressFill").style.width = `${progressPct}%`;
+    return;
+  }
+  if (!isFinite(a.duration) || a.duration <= 0) return;
+  a.currentTime = Math.max(0, Math.min(a.duration - 0.25, a.currentTime + sec));
+}
+
+// ── Themed player: seek pointer + time + synced buttons ─────────────────────
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return "0:00";
+  return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+}
+function setRangeFill(el) {
+  el.style.setProperty("--p", `${(Number(el.value) / (Number(el.max) || 1)) * 100}%`);
+}
+(function wirePlayer() {
+  const a = $("audioPlayer"), seek = $("npSeek"), cur = $("npCur"), dur = $("npDur");
+  let dragging = false;
+  const syncButtons = () => {
+    const playing = !a.paused && !a.ended;
+    $("npPlayBtn").innerHTML = icon(playing ? "pause" : "play");
+  };
+  const syncTime = () => {
+    dur.textContent = fmtTime(a.duration);
+    if (dragging) return;
+    cur.textContent = fmtTime(a.currentTime);
+    seek.value = a.duration > 0 ? Math.round((a.currentTime / a.duration) * 1000) : 0;
+    setRangeFill(seek);
+  };
+  ["play", "pause", "ended", "emptied"].forEach(ev => a.addEventListener(ev, syncButtons));
+  ["timeupdate", "loadedmetadata", "durationchange", "emptied", "seeked"].forEach(ev => a.addEventListener(ev, syncTime));
+  seek.addEventListener("input", () => {
+    dragging = true;
+    setRangeFill(seek);
+    if (a.duration > 0) cur.textContent = fmtTime((seek.value / 1000) * a.duration);
+  });
+  seek.addEventListener("change", () => {
+    if (a.duration > 0) a.currentTime = (seek.value / 1000) * a.duration;
+    dragging = false;
+    syncTime();
+  });
+  syncButtons(); syncTime();
+})();
+
+// ── Lock screen / notification / headset controls (Media Session API) ──────
+function updateMediaSession(song) {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: song.song_name || "Hearty Music",
+      artist: [song.music_director, song.singer_male, song.singer_female].filter(Boolean).join(", ") || "Hearty Music",
+      album: song.movie_name || "",
+      artwork: [
+        { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+    });
+  } catch { /* MediaMetadata unsupported */ }
+}
+(function wireMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  const a = $("audioPlayer");
+  const handlers = {
+    play: () => a.play().catch(() => {}),
+    pause: () => a.pause(),
+    previoustrack: () => playPrevSong(),
+    nexttrack: () => onSongEnd(),
+    seekbackward: d => skipBy(-((d && d.seekOffset) || 10)),
+    seekforward: d => skipBy((d && d.seekOffset) || 10),
+    seekto: d => { if (d && isFinite(d.seekTime) && a.duration > 0) a.currentTime = d.seekTime; },
+    stop: () => { a.pause(); a.currentTime = 0; },
+  };
+  for (const [action, fn] of Object.entries(handlers)) {
+    try { navigator.mediaSession.setActionHandler(action, fn); } catch { /* not supported */ }
+  }
+  const syncState = () => {
+    navigator.mediaSession.playbackState = a.paused ? "paused" : "playing";
+    if ("setPositionState" in navigator.mediaSession && isFinite(a.duration) && a.duration > 0) {
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: a.duration, playbackRate: a.playbackRate || 1, position: Math.min(a.currentTime, a.duration),
+        });
+      } catch { /* ignore during load */ }
+    }
+  };
+  ["play", "pause", "seeked", "loadedmetadata", "durationchange"].forEach(ev => a.addEventListener(ev, syncState));
+})();
+
+// ── Search (offline: songs on phone / in database / not in database) ───────
+let searchResults = [];
+let searchQuery = "";
+
+function searchSong() {
+  const q = $("searchInput").value.trim();
+  searchQuery = q;
+  if (q.length < 2) {
+    searchResults = [];
+    $("searchStatus").textContent = q ? "Type at least 2 characters." : `${Object.keys(audioIndex).length} songs on this phone · ${catalog.length} in the database`;
+    $("searchResults").innerHTML = "";
+    $("searchNewSong").innerHTML = "";
+    return;
+  }
+  const ql = q.toLowerCase();
+  const hits = catalog.filter(s => [s.song_name, s.movie_name, s.music_director].some(v => (v || "").toLowerCase().includes(ql)));
+  // Same order as the server: exact name, originals, songs with audio
+  hits.sort((a, b) =>
+    ((b.song_name.toLowerCase() === ql) - (a.song_name.toLowerCase() === ql)) ||
+    ((b.type === "Song") - (a.type === "Song")) ||
+    ((!!audioIndex[b.song_name]) - (!!audioIndex[a.song_name])));
+  searchResults = hits.slice(0, 25);
+  const onPhone = searchResults.filter(s => audioIndex[s.song_name]).length;
+  $("searchStatus").textContent = searchResults.length
+    ? `${searchResults.length} match${searchResults.length > 1 ? "es" : ""} · ${onPhone} on phone · ${searchResults.length - onPhone} audio missing`
+    : `"${q}" is not in the database yet.`;
+  renderSearchResults();
+}
+
+function isRequested(name) {
+  const n = (name || "").toLowerCase();
+  return Store.getRequests().some(r => (r.name || "").toLowerCase() === n);
+}
+
+function renderSearchResults() {
+  $("searchResults").innerHTML = searchResults.map((s, i) => {
+    const onPhone = !!audioIndex[s.song_name];
+    const requested = !onPhone && isRequested(s.song_name);
+    const badge = onPhone
+      ? `<span class="status-badge st-library">${icon("check")}On phone</span>`
+      : `<span class="status-badge st-noaudio">${icon("waveOff")}Audio missing</span>`;
+    const action = onPhone
+      ? `<button class="btn-play" onclick="playFromSearch(${i})">${icon("play")}Play</button>`
+      : requested
+        ? `<span class="status-badge st-requested">${icon("check")}Requested</span>`
+        : `<button class="btn-get" onclick="requestSong(${i})">${icon("getSong")}Get song</button>`;
+    return `
+      <div class="song-row static">
+        <div class="song-left">
+          <div class="rank-num">${icon(onPhone ? "note" : "disc")}</div>
+          <div>
+            <div class="song-name">${esc(s.song_name)}${s.type && s.type !== "Song" ? ` <span class="upnext-tag">${esc(s.type)}</span>` : ""}</div>
+            <div class="song-meta">${esc([s.movie_name, s.music_director, s.genre, s.release_year, s.song_emotion].filter(Boolean).join(" · "))}</div>
+          </div>
+        </div>
+        <div class="result-actions">${badge}${action}</div>
+      </div>`;
+  }).join("");
+
+  const exact = searchResults.some(s => s.song_name.toLowerCase() === searchQuery.toLowerCase());
+  if (!searchQuery || searchQuery.length < 2 || exact) { $("searchNewSong").innerHTML = ""; return; }
+  const requested = isRequested(searchQuery);
+  $("searchNewSong").innerHTML = `
+    <div class="new-song-card">
+      <div>
+        <div class="song-name">${esc(searchQuery)}</div>
+        <div class="song-meta">${searchResults.length ? "Not the song you meant? " : ""}Request it — it's downloaded on your PC and arrives with the next sync.</div>
+      </div>
+      <div class="result-actions">
+        <span class="status-badge st-new">${icon("globe")}Not in database</span>
+        ${requested
+          ? `<span class="status-badge st-requested">${icon("check")}Requested</span>`
+          : `<button class="btn-get" onclick="requestNewSong()">${icon("getSong")}Get song</button>`}
+      </div>
+    </div>`;
+}
+
+function playFromSearch(i) { playStandalone(searchResults[i], `Search: "${searchQuery}"`); }
+
+// The phone app has no server: "Get song" adds the song to a request list.
+// Share it to your PC, download it there (web app → Search → Get song), then "Sync to phone".
+function addRequest(name, status) {
+  const n = (name || "").trim();
+  if (!n || isRequested(n)) return;
+  Store.saveRequests([...Store.getRequests(), { name: n, status, date: new Date().toISOString() }]);
+  $("searchStatus").innerHTML = `${icon("check")} "${esc(n)}" added to your requests (Settings → Requested songs).`;
+  renderSearchResults();
+  renderRequests();
+}
+function requestSong(i) { const s = searchResults[i]; if (s) addRequest(s.song_name, "audio missing"); }
+function requestNewSong() { if (searchQuery.length >= 2) addRequest(searchQuery, "not in database"); }
+
+function renderRequests() {
+  const list = Store.getRequests();
+  $("reqCount").textContent = list.length ? `(${list.length})` : "";
+  $("reqActions").classList.toggle("hidden", !list.length);
+  $("reqList").innerHTML = list.length
+    ? list.map((r, i) => `
+        <div class="req-item">
+          <span style="color:var(--text)">${esc(r.name)} <span class="muted" style="font-size:0.72rem">· ${esc(r.status || "")}</span></span>
+          <button class="np-icon-btn" aria-label="Remove" onclick="removeRequest(${i})">${icon("trash")}</button>
+        </div>`).join("")
+    : "None yet. Use Search → Get song.";
+}
+function removeRequest(i) {
+  const list = Store.getRequests();
+  list.splice(i, 1);
+  Store.saveRequests(list);
+  renderRequests();
+  if (searchQuery) renderSearchResults();
+}
+function clearRequests() {
+  if (!confirm("Clear all requested songs?")) return;
+  Store.saveRequests([]);
+  renderRequests();
+  if (searchQuery) renderSearchResults();
+}
+async function shareRequests() {
+  const list = Store.getRequests();
+  if (!list.length) return;
+  const text = "Hearty — songs to add:\n" + list.map(r => `• ${r.name}`).join("\n");
+  try {
+    if (navigator.share) { await navigator.share({ title: "Hearty song requests", text }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); alert("Request list copied — paste it on your PC."); }
+  catch { prompt("Copy this list:", text); }
+}
+
+// ── Library: songs on this phone ────────────────────────────────────────────
+let libSongs = [];
+function renderLibrary() {
+  const f = $("libFilter").value.trim().toLowerCase();
+  const songs = libSongs = recsys.songs.filter(s =>
+    !f || [s.song_name, s.movie_name, s.music_director].some(v => (v || "").toLowerCase().includes(f)));
+  $("libCount").textContent = `${recsys.songs.length} songs`;
+  $("libList").innerHTML = songs.length ? songs.map((s, i) => `
+    <div class="song-row" onclick="playFromLibrary(${i})">
+      <div class="song-left">
+        <div class="rank-num">${icon("play")}</div>
+        <div>
+          <div class="song-name">${esc(s.song_name)}</div>
+          <div class="song-meta">${esc([s.movie_name, s.music_director, s.period, s.song_emotion].filter(Boolean).join(" · "))}</div>
+        </div>
+      </div>
+      <div class="play-badge">${icon("equalizer")}${recsys.getPlayCount(s.song_name)}</div>
+    </div>`).join("") : "<p class='muted'>No songs.</p>";
+}
+function playFromLibrary(i) { playStandalone(libSongs[i], "From your library"); }
 
 // ── PWA: service worker + install button ────────────────────────────────────
 let deferredInstall = null;
@@ -376,5 +696,5 @@ if ("serviceWorker" in navigator) {
 }
 
 boot().catch(err => {
-  document.body.innerHTML = `<p style="padding:24px;color:#ff6b8b">Could not start Hearty: ${esc(err.message)}</p>`;
+  document.body.innerHTML = `<p style="padding:24px;color:#ff6f7d">Could not start Hearty: ${esc(err.message)}</p>`;
 });

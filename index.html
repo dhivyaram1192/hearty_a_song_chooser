@@ -1,156 +1,284 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hearty Music</title>
-  <meta name="theme-color" content="#0b0b16" />
+  <meta name="theme-color" content="#101617" />
   <meta name="description" content="Offline Tamil music recommender" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+    // Apply the saved theme before first paint (no flash). Default: follow the phone's setting.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("hearty-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <style>
-    :root {
-      --bg: #0b0b16; --surface: #141428; --card: #1b1b36; --border: #2c2c54;
-      --accent: #b388ff; --accent-2: #64dfdf; --text: #eef0ff; --muted: #9499b8;
-      --success: #5ef2a5; --danger: #ff6b8b;
+    /* ── Themes: dark = dark teal + dark grey, light = white + prime teal ── */
+    :root, [data-theme="dark"] {
+      --bg: #101617;            --bg-glow: #0f3a37;
+      --surface: #182022;       --card: #1f2a2c;
+      --border: #2d3c3f;        --input-bg: #121a1c;
+      --accent: #26b5a6;        --accent-2: #5fd6c9;
+      --accent-soft: rgba(38,181,166,0.14); --accent-line: rgba(38,181,166,0.45);
+      --text: #e4eeed;          --muted: #8ea2a3;   --strong: #ffffff;
+      --success: #4fd69c;       --danger: #ff6f7d;  --warn: #f2bc57;
+      --on-accent: #04201d;
+      --btn-grad: linear-gradient(135deg, #0f766e, #26b5a6);
+      --get-grad: linear-gradient(135deg, #14532d, #2fa36b);
+      --header-bg: rgba(16,22,23,0.9);
+      --banner-grad: linear-gradient(135deg, #123634, #1b2426);  --banner-border: #24524d;
+      --player-grad: linear-gradient(135deg, #10302d, #1a2325);  --player-border: #2a5a54;
+      --sel-bg: #0f5f57;        --rank-bg: #263538;  --top-pick-bg: #16302d;
+      --track: rgba(255,255,255,0.12);
+      --tab-active: linear-gradient(135deg, #0f5f57, #24393c);
+      --shadow: 0 16px 44px rgba(0,0,0,0.45);
+      color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;            --bg-glow: #e3f7f4;
+      --surface: #ffffff;       --card: #f4fbfa;
+      --border: #d3e8e4;        --input-bg: #ffffff;
+      --accent: #00a396;        --accent-2: #00897e;
+      --accent-soft: rgba(0,163,150,0.10); --accent-line: rgba(0,163,150,0.45);
+      --text: #12302c;          --muted: #5b7672;   --strong: #0b2623;
+      --success: #11915a;       --danger: #d6384d;  --warn: #b7791f;
+      --on-accent: #ffffff;
+      --btn-grad: linear-gradient(135deg, #00a396, #19c2b2);
+      --get-grad: linear-gradient(135deg, #0d8a5f, #1fb37d);
+      --header-bg: rgba(255,255,255,0.92);
+      --banner-grad: linear-gradient(135deg, #e6f8f5, #ffffff);  --banner-border: #bfe6df;
+      --player-grad: linear-gradient(135deg, #e9f9f6, #ffffff);  --player-border: #a9ddd4;
+      --sel-bg: #00a396;        --rank-bg: #dcf2ee;  --top-pick-bg: #e6f8f5;
+      --track: rgba(0,80,72,0.12);
+      --tab-active: linear-gradient(135deg, #00a396, #19c2b2);
+      --shadow: 0 14px 36px rgba(0,80,72,0.12);
+      color-scheme: light;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-      background: radial-gradient(circle at top right, #1d113d 0%, var(--bg) 55%) fixed;
+      background: radial-gradient(circle at top right, var(--bg-glow) 0%, var(--bg) 55%) fixed;
       color: var(--text); min-height: 100vh;
       padding-bottom: env(safe-area-inset-bottom);
     }
     .hidden { display: none !important; }
     .muted { color: var(--muted); }
 
+    /* Icons */
+    .ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; flex-shrink: 0;
+          stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ic-lg { width: 1.6em; height: 1.6em; }
+    button .ic { margin-right: 6px; }
+    button.icon-only .ic { margin-right: 0; }
+
+    /* Auth / profile */
     .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .auth-card {
-      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.45);
-    }
-    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-    .brand .logo { font-size: 2rem; }
+    .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+                 border-radius: 18px; padding: 28px; box-shadow: var(--shadow); }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; color: var(--accent); }
     .brand h1 { font-size: 1.5rem; color: var(--accent); }
     .auth-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     input[type=text] {
       width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: #0f0f20; color: var(--text); font-size: 1rem; outline: none;
+      background: var(--input-bg); color: var(--text); font-size: 1rem; outline: none;
     }
-    input[type=text]:focus { border-color: var(--accent); }
+    input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    input::placeholder { color: var(--muted); }
     .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
       width: 100%; padding: 13px 18px; border-radius: 10px; border: none;
-      background: linear-gradient(135deg, #7b4dff, #b388ff); color: #0b0b16;
-      font-weight: 700; font-size: 1rem; cursor: pointer;
+      background: var(--btn-grad); color: var(--on-accent); font-weight: 700; font-size: 1rem; cursor: pointer;
     }
     .btn-secondary {
+      display: inline-flex; align-items: center;
       padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); cursor: pointer; font-size: 0.85rem; white-space: nowrap;
     }
     .btn-secondary:active { border-color: var(--accent); }
     .auth-error { color: var(--danger); font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
 
+    /* Header */
     header {
-      background: rgba(20,20,40,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      background: var(--header-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
       padding: 12px 16px; padding-top: calc(12px + env(safe-area-inset-top));
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
     }
-    .header-left { display: flex; align-items: center; gap: 8px; }
+    .header-left { display: flex; align-items: center; gap: 8px; color: var(--accent); }
     .header-left h1 { font-size: 1.15rem; color: var(--accent); }
     .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      padding: 5px 12px; border-radius: 999px; background: var(--card);
-      border: 1px solid var(--border); color: var(--accent-2); font-size: 0.78rem;
-    }
+    .pill { padding: 5px 12px; border-radius: 999px; background: var(--card);
+            border: 1px solid var(--border); color: var(--accent-2); font-size: 0.78rem; }
 
-    .app-container { max-width: 900px; margin: 0 auto; padding: 18px 14px 50px; }
-    .hearty-banner {
-      background: linear-gradient(135deg, #25154e, #12294a); border: 1px solid #44318d;
-      border-radius: 18px; padding: 20px; margin-bottom: 18px;
-    }
-    .hearty-banner h2 { font-size: 1.3rem; margin-bottom: 6px; color: #fff; }
+    .app-container { max-width: 900px; margin: 0 auto; padding: 18px 14px 90px; }
+    .hearty-banner { background: var(--banner-grad); border: 1px solid var(--banner-border);
+                     border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+    .hearty-banner h2 { font-size: 1.3rem; margin-bottom: 6px; color: var(--strong); }
     .hearty-banner .wish { color: var(--accent-2); margin-bottom: 10px; }
-    .hearty-banner .relax {
-      display: inline-block; padding: 6px 14px; border-radius: 999px;
-      background: rgba(179,136,255,0.16); border: 1px solid rgba(179,136,255,0.4);
-      color: var(--accent); font-weight: 600; font-size: 0.88rem;
-    }
-    .section-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px; margin-bottom: 18px;
-    }
-    .section-title {
-      font-size: 1rem; color: var(--accent); margin-bottom: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
+    .hearty-banner .relax { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      color: var(--accent); font-weight: 600; font-size: 0.88rem; }
+
+    /* Tabs */
+    .main-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    .main-tab { flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 10px 6px; border: none; border-radius: 10px; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .main-tab.active { color: #fff; background: var(--tab-active); box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+    .section-card { background: var(--surface); border: 1px solid var(--border);
+                    border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .section-title { font-size: 1rem; color: var(--accent); margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .q-text { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
     .opt-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .opt-btn {
-      padding: 10px 14px; border-radius: 10px; border: 1px solid #3a3a6a; background: #14142b;
-      color: var(--text); cursor: pointer; font-size: 0.9rem;
-    }
-    .opt-btn.selected { background: #4e2ea8; border-color: var(--accent); color: #fff; font-weight: 600; }
+    .opt-btn { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg);
+               color: var(--text); cursor: pointer; font-size: 0.9rem; }
+    .opt-btn.selected { background: var(--sel-bg); border-color: var(--accent); color: #fff; font-weight: 600; }
     .custom-row { display: flex; gap: 8px; margin-top: 10px; }
     .custom-row input { padding: 9px 12px; font-size: 0.88rem; }
-    .catchy-box {
-      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
-      background: rgba(100,223,223,0.1); border-left: 3px solid var(--accent-2);
-      color: var(--accent-2); font-size: 0.88rem;
-    }
+    .catchy-box { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft);
+                  border-left: 3px solid var(--accent); color: var(--accent-2); font-size: 0.88rem; }
     .mood-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .mood-chip {
-      padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); cursor: pointer; font-size: 0.88rem;
-    }
-    .mood-chip:active { background: #4e2ea8; border-color: var(--accent); }
+    .mood-chip { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border);
+                 background: var(--card); color: var(--text); cursor: pointer; font-size: 0.88rem; }
+    .mood-chip:active { background: var(--sel-bg); border-color: var(--accent); color: #fff; }
 
-    .player-card {
-      background: linear-gradient(135deg, #1b133d, #11243d); border: 1px solid #4c3a94;
-      border-radius: 18px; padding: 20px; margin-bottom: 18px;
-    }
-    .now-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent-2); }
-    .now-title { font-size: 1.4rem; font-weight: 700; margin: 6px 0; color: #fff; }
-    .now-meta { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
-    .progress-wrap { width: 100%; height: 7px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    /* Player */
+    .player-card { background: var(--player-grad); border: 1px solid var(--player-border); box-shadow: var(--shadow);
+                   border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .now-label { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent-2); }
+    .now-title { font-size: 1.35rem; font-weight: 700; margin: 6px 0; color: var(--strong); }
+    .now-meta { font-size: 0.86rem; color: var(--muted); margin-bottom: 10px; }
+    .progress-wrap { width: 100%; height: 7px; background: var(--track); border-radius: 999px; overflow: hidden; margin: 10px 0 12px; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s linear; }
-    .player-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    .player-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
+    #audioPlayer { display: none !important; }
+    #audioPlayer.hidden + .np-player { display: none; }
+    #audioPlayer:not(.hidden) ~ #simControls { display: none; }   /* fallback buttons only for tracks without audio */
+    .np-player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 8px 0 12px;
+                 padding: 12px 14px; border-radius: 22px; background: var(--card); border: 1px solid var(--player-border); }
+    .np-transport { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .np-btn { width: 54px; height: 54px; border-radius: 50%; border: none; flex-shrink: 0;
+              display: inline-flex; align-items: center; justify-content: center;
+              background: var(--btn-grad); color: var(--on-accent); cursor: pointer; box-shadow: 0 4px 14px var(--accent-soft); }
+    .np-btn .ic { margin: 0; width: 1.35em; height: 1.35em; fill: currentColor; }
+    .np-icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px;
+                   display: inline-flex; align-items: center; }
+    .np-icon-btn:active { color: var(--accent); }
+    .np-icon-btn .ic { margin: 0; width: 1.45em; height: 1.45em; }
+    .np-skip .ic { width: 1.65em; height: 1.65em; }
+    .np-skip text { fill: currentColor; stroke: none; font: 700 7.5px system-ui, sans-serif; }
+    .np-time { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 36px; text-align: center; }
+    .np-seek { flex: 1; min-width: 80px; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent-2) var(--p, 0%), var(--track) var(--p, 0%));
+      outline: none; border: none; padding: 0; cursor: pointer; }
+    /* the pointer (thumb) */
+    .np-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--surface); border: 3px solid var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+    .np-seek::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%;
+      background: var(--surface); border: 3px solid var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+    .np-seek::-moz-range-track { background: transparent; }
+
+    /* Song lists */
     .song-list { display: grid; gap: 10px; }
-    .song-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; cursor: pointer;
-    }
+    .song-row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
     .song-row:active { border-color: var(--accent); }
-    .song-row.top-pick { border-color: var(--accent-2); background: #192642; }
+    .song-row.top-pick { border-color: var(--accent); background: var(--top-pick-bg); }
+    .song-row.static { cursor: default; flex-wrap: wrap; }
     .song-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .rank-num {
-      flex: 0 0 28px; height: 28px; border-radius: 50%; background: #2b2b55;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 0.85rem; color: var(--accent);
-    }
+    .rank-num { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--rank-bg);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: var(--accent); }
+    .rank-num .ic { margin: 0; }
     .song-name { font-weight: 600; font-size: 0.95rem; }
     .song-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
     .play-badge { color: var(--success); font-size: 0.8rem; white-space: nowrap; }
-    .upnext-tag {
-      display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
-      font-size: 0.68rem; background: rgba(100,223,223,0.18); color: var(--accent-2);
-    }
+    .upnext-tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+                  font-size: 0.68rem; background: var(--accent-soft); color: var(--accent-2); }
+
+    /* Search */
+    .search-box { position: relative; flex: 1; }
+    .search-box > .ic { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search-box input { padding-left: 40px; }
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+    .status-badge .ic { width: 0.95em; height: 0.95em; margin: 0; }
+    .st-library { background: rgba(94,242,165,0.12); color: var(--success); border: 1px solid rgba(94,242,165,0.35); }
+    .st-noaudio { background: rgba(242,188,87,0.12); color: var(--warn); border: 1px solid rgba(242,188,87,0.4); }
+    .st-new { background: rgba(255,107,139,0.12); color: var(--danger); border: 1px solid rgba(255,107,139,0.35); }
+    .st-requested { background: var(--accent-soft); color: var(--accent-2); border: 1px solid var(--accent-line); }
+    .result-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .btn-get, .btn-play { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 10px; border: none;
+      font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .btn-get { background: var(--get-grad); color: #fff; }
+    .btn-play { background: var(--btn-grad); color: var(--on-accent); }
+    .btn-get:disabled { opacity: 0.5; }
+    .new-song-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 14px; border-radius: 12px; border: 1px dashed rgba(255,107,139,0.5);
+      background: rgba(255,107,139,0.05); margin-top: 10px; }
+    .legend { display: flex; gap: 6px 10px; flex-wrap: wrap; margin-top: 12px; font-size: 0.75rem; color: var(--muted); align-items: center; }
+
+    /* Settings (bottom-left) */
+    .settings-fab { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50;
+      width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--surface); color: var(--accent); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow); }
+    .settings-fab .ic { margin: 0; width: 1.45em; height: 1.45em; }
+    .settings-panel { position: fixed; left: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 50;
+      width: min(300px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+    .settings-panel h4 { font-size: 0.95rem; color: var(--strong); display: flex; align-items: center; gap: 8px; }
+    .settings-panel .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 14px 0 8px; }
+    .theme-seg { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
+    .theme-opt { flex: 1; display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 6px; border-radius: 9px; border: none; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .theme-opt.active { background: var(--btn-grad); color: var(--on-accent); }
+    .req-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0;
+                border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .req-item:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
 
+<!-- Settings: bottom-left -->
+<button class="settings-fab" onclick="toggleSettings(event)" aria-label="Settings"><i data-icon="gear"></i></button>
+<div class="settings-panel hidden" id="settingsPanel" onclick="event.stopPropagation()">
+  <h4><i data-icon="gear"></i> Settings</h4>
+  <div class="label">Theme</div>
+  <div class="theme-seg">
+    <button class="theme-opt" id="themeOpt-light" onclick="setTheme('light')"><i data-icon="sun"></i>Light</button>
+    <button class="theme-opt" id="themeOpt-dark" onclick="setTheme('dark')"><i data-icon="moon"></i>Dark</button>
+  </div>
+  <div style="font-size:0.75rem; color:var(--muted); margin-top:8px;" id="themeHint"></div>
+  <div class="label">Requested songs <span id="reqCount"></span></div>
+  <div id="reqList" style="font-size:0.82rem; color:var(--muted);"></div>
+  <div style="display:flex; gap:8px; margin-top:10px;" id="reqActions">
+    <button class="btn-secondary" onclick="shareRequests()"><i data-icon="share"></i>Share list</button>
+    <button class="btn-secondary" onclick="clearRequests()"><i data-icon="trash"></i>Clear</button>
+  </div>
+</div>
+
 <!-- Profile (replaces login) -->
 <div id="authView" class="auth-wrapper hidden">
   <div class="auth-card">
-    <div class="brand"><span class="logo">🎧</span><h1>Hearty Music</h1></div>
+    <div class="brand"><i data-icon="headphones" data-cls="ic-lg"></i><h1>Hearty Music</h1></div>
     <p class="auth-sub">Offline Tamil music recommender — everything runs on your phone.</p>
     <div class="field">
       <label>What should Hearty call you?</label>
@@ -164,81 +292,138 @@
 <!-- Main app -->
 <div id="appView" class="hidden">
   <header>
-    <div class="header-left"><span>🎵</span><h1>Hearty</h1><span class="pill">Offline</span></div>
+    <div class="header-left"><i data-icon="vinyl" data-cls="ic-lg"></i><h1>Hearty</h1><span class="pill">Offline</span></div>
     <div class="header-right">
-      <button class="btn-secondary hidden" id="installBtn" onclick="installApp()">⬇ Install</button>
-      <button class="btn-secondary" onclick="showMoodStage()">Change Mood</button>
+      <button class="btn-secondary hidden" id="installBtn" onclick="installApp()"><i data-icon="install"></i>Install</button>
+      <button class="btn-secondary" onclick="showMoodStage()"><i data-icon="sparkles"></i>Mood</button>
       <button class="btn-secondary" id="userBadge" onclick="editProfile()"></button>
     </div>
   </header>
 
   <div class="app-container">
     <div class="hearty-banner">
-      <h2 id="heartyGreeting">Hi! I'm Hearty 💜</h2>
+      <h2 id="heartyGreeting">Hi! I'm Hearty</h2>
       <div class="wish" id="heartyWish"></div>
-      <span class="relax">✨ Ok, let's get to relax</span>
+      <span class="relax"><i data-icon="sparkles"></i> Ok, let's get to relax</span>
     </div>
 
-    <div id="moodStage">
-      <div class="section-card">
-        <div class="section-title">
-          <span>💭 Answer 5 quick questions</span>
-          <span style="font-size:0.85rem; color:var(--accent-2)" id="qaProgress">0 / 5 answered</span>
-        </div>
-        <div style="margin-bottom:14px;"><button class="btn-secondary" onclick="loadQuestions()">↻ New questions</button></div>
-        <div id="questionsContainer"></div>
-      </div>
+    <nav class="main-tabs">
+      <button class="main-tab active" id="tabBtn-discover" onclick="switchMainTab('discover')"><i data-icon="sparkles"></i>Discover</button>
+      <button class="main-tab" id="tabBtn-search" onclick="switchMainTab('search')"><i data-icon="search"></i>Search</button>
+      <button class="main-tab" id="tabBtn-library" onclick="switchMainTab('library')"><i data-icon="library"></i>Library</button>
+    </nav>
 
+    <!-- TAB: Search -->
+    <div id="searchStage" class="hidden">
       <div class="section-card">
-        <div class="section-title"><span>💫 Or pick your mood directly</span></div>
-        <div class="mood-grid" id="directMoodGrid"></div>
+        <div class="section-title"><span><i data-icon="search"></i> Search Songs</span></div>
+        <div style="display:flex; gap:8px;">
+          <div class="search-box">
+            <i data-icon="search"></i>
+            <input type="text" id="searchInput" placeholder="Song, movie or music director…"
+                   oninput="searchSong()" onkeydown="if(event.key==='Enter') searchSong()" />
+          </div>
+        </div>
+        <div class="legend">
+          <span class="status-badge st-library"><i data-icon="check"></i>On phone</span>
+          <span class="status-badge st-noaudio"><i data-icon="waveOff"></i>Audio missing</span>
+          <span class="status-badge st-new"><i data-icon="globe"></i>Not in database</span>
+        </div>
+        <div id="searchStatus" style="font-size:0.85rem; color:var(--muted); margin:12px 0 8px;"></div>
+        <div class="song-list" id="searchResults"></div>
+        <div id="searchNewSong"></div>
       </div>
     </div>
 
-    <div id="playerStage" class="hidden">
-      <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <strong id="detectedMoodLabel" style="color:var(--accent); font-size:1.05rem;"></strong>
-          <div id="detectedCatchyLine" style="color:var(--accent-2); font-size:0.88rem; margin-top:4px;"></div>
-        </div>
-        <span class="pill" id="occasionPill"></span>
-      </div>
-
-      <div id="nowPlayingCard" class="player-card hidden">
-        <div class="now-label">▶ Now Playing</div>
-        <div class="now-title" id="npTitle">—</div>
-        <div class="now-meta" id="npMeta">—</div>
-        <audio id="audioPlayer" class="hidden" controls style="width:100%; margin:6px 0 12px;"></audio>
-        <div class="progress-wrap" id="simProgressWrap"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="player-controls">
-          <button class="btn-secondary" id="playPauseBtn" onclick="togglePlayPause()">⏸ Pause</button>
-          <button class="btn-secondary" onclick="onSongEnd()">⏭ Next</button>
-        </div>
-      </div>
-
-      <div id="checkInCard" class="player-card hidden">
-        <div class="now-label">💜 Hearty check-in</div>
-        <div class="now-title" id="checkInTitle">3 songs done!</div>
-        <div class="now-meta">Want to keep this mood going, or switch to a new one?</div>
-        <div class="player-controls">
-          <button class="btn-primary" style="width:auto" onclick="continueSameMood()">▶ Continue same mood</button>
-          <button class="btn-secondary" onclick="toggleCheckInMoods()">🔄 Change mood</button>
-          <button class="btn-secondary" onclick="showMoodStage(); loadQuestions();">💭 Answer questions</button>
-        </div>
-        <div id="checkInMoods" class="mood-grid hidden" style="margin-top:14px;"></div>
-      </div>
-
+    <!-- TAB: Library (songs on this phone) -->
+    <div id="libraryStage" class="hidden">
       <div class="section-card">
         <div class="section-title">
-          <span id="recListHeading">🎶 Songs for your mood</span>
-          <span style="font-size:0.78rem; color:var(--muted)" id="recListSub"></span>
+          <span><i data-icon="library"></i> On this phone</span>
+          <span class="pill" id="libCount"></span>
         </div>
-        <div class="song-list" id="recList"></div>
+        <input type="text" id="libFilter" placeholder="Filter library…" oninput="renderLibrary()" style="margin-bottom:12px;" />
+        <div class="song-list" id="libList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Discover -->
+    <div id="discoverStage">
+      <div id="moodStage">
+        <div class="section-card">
+          <div class="section-title">
+            <span><i data-icon="wand"></i> Answer 3 quick questions</span>
+            <span style="font-size:0.85rem; color:var(--accent-2)" id="qaProgress">0 / 3 answered</span>
+          </div>
+          <div style="margin-bottom:14px;"><button class="btn-secondary" onclick="loadQuestions()"><i data-icon="refresh"></i>New questions</button></div>
+          <div id="questionsContainer"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span><i data-icon="heart"></i> Or pick your mood directly</span></div>
+          <div class="mood-grid" id="directMoodGrid"></div>
+        </div>
+      </div>
+
+      <div id="playerStage" class="hidden">
+        <div class="section-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong id="detectedMoodLabel" style="color:var(--accent); font-size:1.05rem;"></strong>
+            <div id="detectedCatchyLine" style="color:var(--accent-2); font-size:0.88rem; margin-top:4px;"></div>
+          </div>
+          <span class="pill" id="occasionPill"></span>
+        </div>
+
+        <div id="nowPlayingCard" class="player-card hidden">
+          <div class="now-label"><i data-icon="equalizer"></i> Now Playing</div>
+          <div class="now-title" id="npTitle">—</div>
+          <div class="now-meta" id="npMeta">—</div>
+          <audio id="audioPlayer" class="hidden" preload="metadata"></audio>
+          <!-- Themed player: shown whenever #audioPlayer is not .hidden -->
+          <div class="np-player">
+            <div class="np-transport">
+              <button class="np-icon-btn" onclick="playPrevSong()" aria-label="Previous song"><i data-icon="prev"></i></button>
+              <button class="np-icon-btn np-skip" onclick="skipBy(-10)" aria-label="Back 10 seconds"><i data-icon="back10"></i></button>
+              <button class="np-btn" id="npPlayBtn" onclick="togglePlayPause()" aria-label="Play / pause"><i data-icon="play"></i></button>
+              <button class="np-icon-btn np-skip" onclick="skipBy(10)" aria-label="Forward 10 seconds"><i data-icon="fwd10"></i></button>
+              <button class="np-icon-btn" onclick="onSongEnd()" aria-label="Next song"><i data-icon="next"></i></button>
+            </div>
+            <span class="np-time" id="npCur">0:00</span>
+            <input type="range" class="np-seek" id="npSeek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+            <span class="np-time" id="npDur">0:00</span>
+          </div>
+          <div class="progress-wrap" id="simProgressWrap"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="player-controls" id="simControls">
+            <button class="btn-secondary" id="playPauseBtn" onclick="togglePlayPause()"><i data-icon="pause"></i>Pause</button>
+            <button class="btn-secondary" onclick="onSongEnd()"><i data-icon="next"></i>Next</button>
+          </div>
+        </div>
+
+        <div id="checkInCard" class="player-card hidden">
+          <div class="now-label"><i data-icon="heart"></i> Hearty check-in</div>
+          <div class="now-title" id="checkInTitle">3 songs done!</div>
+          <div class="now-meta">Want to keep this mood going, or switch to a new one?</div>
+          <div class="player-controls">
+            <button class="btn-primary" style="width:auto" onclick="continueSameMood()"><i data-icon="play"></i>Continue same mood</button>
+            <button class="btn-secondary" onclick="toggleCheckInMoods()"><i data-icon="refresh"></i>Change mood</button>
+            <button class="btn-secondary" onclick="showMoodStage(); loadQuestions();"><i data-icon="chat"></i>Answer questions</button>
+          </div>
+          <div id="checkInMoods" class="mood-grid hidden" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span id="recListHeading">Songs for your mood</span>
+            <span style="font-size:0.78rem; color:var(--muted)" id="recListSub"></span>
+          </div>
+          <div class="song-list" id="recList"></div>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
+<script src="js/ui.js"></script>
 <script src="js/recommender.js"></script>
 <script src="js/mood.js"></script>
 <script src="js/app.js"></script>

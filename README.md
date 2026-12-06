@@ -6,10 +6,11 @@ Runs entirely on the phone: no Flask, PostgreSQL or Ollama needed.
 |---|---|
 | `index.html` | App screens |
 | `js/recommender.js` | Port of `recommender/*.py` (DBSCAN + ranking) |
-| `js/mood.js` | Offline replacement for `llm.py` (picks questions, scores mood) |
-| `js/app.js` | UI logic + local storage (replaces PostgreSQL) |
+| `js/mood.js` | Offline replacement for `llm.py` (picks 2 mood questions + 1 era question, scores mood) |
+| `js/ui.js` | Icon set, light / dark theme, settings panel |
+| `js/app.js` | UI logic: Discover / Search / Library tabs, player (±10 s, previous/next, lock-screen controls), local storage (replaces PostgreSQL) |
 | `data/questions.json` | **Mood-question database** (29 questions + follow-up, with emotion/occasion points) |
-| `data/songs.csv` | Song dataset (copy of `dataset/tamil_song_dataset_final_v2.csv`) |
+| `data/songs.csv` | Whole song catalogue from PostgreSQL (only songs in `audio.json` are playable; the rest power Search) |
 | `sw.js` | Service worker: caches everything for offline use |
 | `manifest.json`, `icons/` | Makes it installable |
 

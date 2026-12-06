@@ -52,6 +52,7 @@ function loadSongs(csvText) {
     if (s.singer_male === "-") s.singer_male = "";
     if (s.singer_female === "-") s.singer_female = "";
     if (!s.genre || !s.music_director) continue;
+    if (!s.period && /^\d{4}/.test(s.release_year || "")) s.period = `${Math.floor(Number(s.release_year.slice(0, 4)) / 10) * 10}s`;
     const occ = (s.occasion || "").toLowerCase();
     s.occasion = VALID_OCCASIONS.includes(occ) ? occ : inferOccasion(s.genre, s.song_emotion);
     songs.push(s);
@@ -167,7 +168,8 @@ class SongRecommender {
   }
 
   // `exclude`: songs already played this session, so "next" never bounces back to them.
-  recommend(songName, topK = 10, occasion = null, exclude = new Set()) {
+  // `period`: preferred era from the mood quiz; breaks similarity ties before play_count.
+  recommend(songName, topK = 10, occasion = null, exclude = new Set(), period = null) {
     const seed = this.songs.find(s => s.song_name === songName);
     if (!seed) throw new Error(`Song '${songName}' not found.`);
     this.recordPlay(songName);
@@ -180,14 +182,18 @@ class SongRecommender {
     const clusterNames = new Set(cluster.map(c => c.song_name));
     const others = this.songs.filter(s => allowed(s) && !clusterNames.has(s.song_name));
 
+    const per = (period || "").trim().toLowerCase();
+    const era = s => (per && (s.period || "").trim().toLowerCase() === per ? 1 : 0);
     const score = list => list
       .map(c => ({ ...c, similarity: Math.round(this.similarity(seed, c, occasion) * 100) / 100, play_count: this.getPlayCount(c.song_name) }))
-      .sort((a, b) => (b.similarity - a.similarity) || (b.play_count - a.play_count));
+      .sort((a, b) => (b.similarity - a.similarity) || (era(b) - era(a)) || (b.play_count - a.play_count));
 
     return this.deduplicate([...score(cluster), ...score(others)], topK, songName);
   }
 
-  recommendByMood(mood, topK = 10, occasion = null) {
+  // Priority: preferred era, then occasion, then plays. Topped up from other eras if needed.
+  recommendByMood(mood, topK = 10, occasion = null, period = null) {
+    const per = (period || "").trim().toLowerCase();
     const m = mood.trim().toLowerCase();
     let matched = this.songs.filter(s => (s.song_emotion || "").toLowerCase() === m);
     if (!matched.length) matched = this.songs.filter(s => (s.song_emotion || "").toLowerCase().includes(m));
@@ -196,11 +202,16 @@ class SongRecommender {
       ...s,
       play_count: this.getPlayCount(s.song_name),
       _occ: occ && (s.occasion || "").toLowerCase() === occ ? 1 : 0,
+      _per: per && (s.period || "").trim().toLowerCase() === per ? 1 : 0,
     }));
-    result.sort((a, b) => (b._occ - a._occ) || (b.play_count - a.play_count) ||
+    result.sort((a, b) => (b._per - a._per) || (b._occ - a._occ) || (b.play_count - a.play_count) ||
       (a.song_name < b.song_name ? -1 : a.song_name > b.song_name ? 1 : 0));
-    result.forEach(r => delete r._occ);
+    result.forEach(r => { delete r._occ; delete r._per; });
     return this.deduplicate(result, topK);
+  }
+
+  getAllPeriods() {
+    return [...new Set(this.songs.map(s => s.period).filter(Boolean))].sort();
   }
 
   getAllEmotions() {
