@@ -236,6 +236,60 @@ function enterApp(profile) {
   showMoodStage();
   loadQuestions();
   loadDirectEmotions();
+  restoreSession();
+}
+
+// ── Resume: reopening within 5 minutes brings back the same screen & song ───
+const RESUME_MS = 5 * 60 * 1000;
+let nowSong = null;
+const byName = n => catalog.find(c => c.song_name === n);
+
+function saveSession() {
+  if ($("appView").classList.contains("hidden")) return;
+  const el = $("audioPlayer");
+  const tab = ["discover", "search", "library", "favorites"].find(t => $(`tabBtn-${t}`).classList.contains("active"));
+  Store.set("session", {
+    t: Date.now(), tab, searchQuery,
+    player: !$("playerStage").classList.contains("hidden"),
+    song: nowSong && nowSong.song_name, pos: el.currentTime || 0, paused: el.paused,
+    mood: currentMood, occasion: currentOccasion, period: currentPeriod,
+    label: $("detectedMoodLabel").textContent, line: $("detectedCatchyLine").textContent, pill: $("occasionPill").textContent,
+    heading: $("recListHeading").innerHTML, sub: $("recListSub").textContent,
+    recs: currentRecs.map(r => r.song_name), played: sessionPlayed, history: playHistory.map(h => h.song_name),
+  });
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSession(); });
+window.addEventListener("pagehide", saveSession);
+setInterval(() => { if (document.visibilityState === "visible") saveSession(); }, 5000);
+
+function restoreSession() {
+  const v = Store.get("session", null);
+  if (!v || !v.t || Date.now() - v.t > RESUME_MS) return;
+  try {
+    currentMood = v.mood; currentOccasion = v.occasion; currentPeriod = v.period;
+    sessionPlayed = (v.played || []).filter(byName);
+    playHistory = (v.history || []).map(byName).filter(Boolean);
+    if (v.player) {
+      $("moodStage").classList.add("hidden");
+      $("playerStage").classList.remove("hidden");
+      $("detectedMoodLabel").textContent = v.label || "";
+      $("detectedCatchyLine").textContent = v.line || "";
+      $("occasionPill").textContent = v.pill || "";
+      const song = v.song && byName(v.song);
+      if (song) {
+        playSong(song, { fromHistory: true, resumeAt: v.pos, startPaused: true });
+      } else {
+        currentRecs = (v.recs || []).map(byName).filter(Boolean);
+        $("recListHeading").innerHTML = v.heading || "";
+        $("recListSub").textContent = v.sub || "";
+        renderRecommendations(currentRecs, false);
+      }
+    }
+    if (v.tab && v.tab !== "discover") {
+      if (v.tab === "search" && v.searchQuery) $("searchInput").value = v.searchQuery;
+      switchMainTab(v.tab);
+    }
+  } catch (e) { console.warn("resume failed", e); }
 }
 
 // ── Tabs: Discover / Search / Library ───────────────────────────────────────
@@ -252,6 +306,7 @@ function switchMainTab(tab) {
 }
 
 function showMoodStage() {
+  nowSong = null;
   stopAutoTimer();
   stopAudio();
   switchMainTab("discover");
@@ -430,6 +485,7 @@ function playSong(song, opts = {}) {
     if (playHistory.length > 100) playHistory.shift();
   }
   updateMediaSession(song);
+  nowSong = song;
 
   $("nowPlayingCard").classList.remove("hidden");
   $("npTitle").textContent = song.song_name;
@@ -451,12 +507,12 @@ function playSong(song, opts = {}) {
   renderRecommendations(currentRecs, true);
 
   const src = audioIndex[song.song_name];
-  if (src) playAudio(src);
+  if (src) playAudio(src, opts);
   else { stopAudio(); startAutoTimer(); }
 }
 
 // ── Real audio (exported from PostgreSQL into mobile/audio/) ────────────────
-async function playAudio(src) {
+async function playAudio(src, opts = {}) {
   const el = $("audioPlayer");
   stopAudio();
   $("simProgressWrap").classList.add("hidden");
@@ -471,6 +527,8 @@ async function playAudio(src) {
     audioUrl = URL.createObjectURL(blob);
     el.src = audioUrl;
     el.onended = onSongEnd;
+    if (opts.resumeAt) el.currentTime = opts.resumeAt;
+    if (opts.startPaused) return;          // resumed screen: tap play to continue
     await el.play().catch(() => { /* autoplay blocked: the play button shows "play" */ });
   } catch {
     if (token !== playToken) return;
