@@ -23,6 +23,10 @@ const Store = {
   },
   getFavorites() { const f = this.get("favorites", []); return Array.isArray(f) ? f : []; },
   saveFavorites(f) { this.set("favorites", f); },
+  getLocalSongs() { const r = this.get("localSongs", []); return Array.isArray(r) ? r : []; },
+  saveLocalSongs(r) { this.set("localSongs", r); },
+  getServer() { return this.get("server", {}) || {}; },
+  saveServer(v) { this.set("server", v); },
   getRequests() { const r = this.get("requests", []); return Array.isArray(r) ? r : []; },
   saveRequests(r) { this.set("requests", r); },
 };
@@ -64,13 +68,138 @@ async function boot() {
   audioIndex = audio || {};
   catalog = loadSongs(csv);
   recsys = new SongRecommender(Store);
-  // Recommendations only use songs that actually have an audio file on the phone
-  recsys.loadData(catalog.filter(s => audioIndex[s.song_name]));
-  recsys.songs.forEach(s => { emotionCounts[s.song_emotion] = (emotionCounts[s.song_emotion] || 0) + 1; });
+  await mergeLocalSongs();
+  reloadRecommender();
+  loadServerAddress();
 
   const profile = Store.getProfile();
   if (profile) enterApp(profile);
   else $("authView").classList.remove("hidden");
+}
+
+// Recommendations only use songs that actually have an audio file on the phone
+function reloadRecommender() {
+  recsys.loadData(catalog.filter(s => audioIndex[s.song_name]));
+  for (const k in emotionCounts) delete emotionCounts[k];
+  recsys.songs.forEach(s => { emotionCounts[s.song_emotion] = (emotionCounts[s.song_emotion] || 0) + 1; });
+}
+
+// ── Songs downloaded through the PC server (kept in the "hearty-audio" cache) ─
+const LOCAL_CACHE = "hearty-audio";
+const absUrl = p => new URL(p, location.href).href;
+
+async function mergeLocalSongs() {
+  const keep = [];
+  for (const it of Store.getLocalSongs()) {
+    const s = it.song || {};
+    if (audioIndex[s.song_name]) {          // now bundled by a sync: drop the phone copy
+      try {
+        const c = await caches.open(LOCAL_CACHE);
+        await c.delete(absUrl(it.audio));
+        if (it.poster) await c.delete(absUrl(it.poster));
+      } catch { /* ignore */ }
+      continue;
+    }
+    keep.push(it);
+    addSongToCatalog(s, it.audio, it.poster);
+  }
+  Store.saveLocalSongs(keep);
+}
+
+function addSongToCatalog(s, audio, poster) {
+  const i = catalog.findIndex(c => c.song_name.toLowerCase() === s.song_name.toLowerCase());
+  const song = i >= 0 ? catalog[i] : { ...s };
+  for (const k of Object.keys(s)) if (!song[k] && s[k] != null) song[k] = String(s[k]);
+  if (i < 0) catalog.push(song);
+  audioIndex[song.song_name] = audio;
+  if (poster && song.movie_name && !posterIndex[song.movie_name]) posterIndex[song.movie_name] = poster;
+  return song;
+}
+
+// ── PC server (phone_api.py through a Cloudflare tunnel) ─────────────────
+let serverOk = null;                // null = unknown, true/false after a ping
+function serverCfg() { const v = Store.getServer(); return { url: (v.url || "").replace(/\/+$/, ""), key: v.key || "" }; }
+
+async function loadServerAddress() {
+  // start_phone_server.py publishes its current tunnel address to data/server.json
+  try {
+    const r = await fetch("data/server.json", { cache: "no-store" });
+    if (r.ok) {
+      const { url } = await r.json();
+      const cur = Store.getServer();
+      if (url && !cur.manual && url !== cur.url) Store.saveServer({ ...cur, url });
+    }
+  } catch { /* offline */ }
+  renderServerSettings();
+}
+
+async function serverApi(path, opts = {}, timeoutMs = 15000) {
+  const { url, key } = serverCfg();
+  if (!url || !key) throw new Error("Set up your PC server in Settings first.");
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url + path, {
+      ...opts, signal: ctrl.signal,
+      headers: { "X-Hearty-Key": key, ...(opts.body ? { "Content-Type": "application/json" } : {}) },
+    });
+    serverOk = true;
+    if (opts.raw) { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.status !== "ok") throw new Error(j.message || `HTTP ${r.status}`);
+    return j.data;
+  } catch (e) {
+    if (e.name === "AbortError" || e instanceof TypeError) {
+      serverOk = false;
+      throw new Error("Your PC server is not reachable. Run start_phone_server.py on the PC.");
+    }
+    throw e;
+  } finally { clearTimeout(t); }
+}
+
+// Save a song the server prepared: audio + poster into phone storage
+async function storeFromServer(payload) {
+  const s = payload.song;
+  const audio = `audio/local-${s.sno}${payload.audio_ext || ".mp3"}`;
+  const cache = await caches.open(LOCAL_CACHE);
+  const ar = await serverApi(payload.audio_path, { raw: true }, 180000);
+  await cache.put(absUrl(audio), new Response(await ar.blob(), { headers: { "Content-Type": ar.headers.get("Content-Type") || "audio/mpeg" } }));
+  let poster = null;
+  if (payload.poster_path) {
+    try {
+      const pr = await serverApi(payload.poster_path, { raw: true }, 30000);
+      poster = `posters/local-${String(s.movie_name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`;
+      await cache.put(absUrl(poster), new Response(await pr.blob(), { headers: { "Content-Type": pr.headers.get("Content-Type") || "image/jpeg" } }));
+    } catch { poster = null; }
+  }
+  const list = Store.getLocalSongs().filter(x => x.song.song_name.toLowerCase() !== s.song_name.toLowerCase());
+  Store.saveLocalSongs([...list, { song: s, audio, poster, date: new Date().toISOString() }]);
+  const song = addSongToCatalog(s, audio, poster);
+  reloadRecommender();
+  // Remove it from the request list if it was there
+  Store.saveRequests(Store.getRequests().filter(r => (r.name || "").toLowerCase() !== s.song_name.toLowerCase()));
+  return song;
+}
+
+function renderServerSettings() {
+  if (!$("srvUrl")) return;
+  const v = Store.getServer();
+  if (document.activeElement !== $("srvUrl")) $("srvUrl").value = v.url || "";
+  if (document.activeElement !== $("srvKey")) $("srvKey").value = v.key || "";
+  const n = Store.getLocalSongs().length;
+  $("srvStatus").textContent =
+    (serverOk === true ? "Connected." : serverOk === false ? "Not reachable right now." : (v.url && v.key ? "Not tested yet." : "Not set up.")) +
+    (n ? ` · ${n} song${n > 1 ? "s" : ""} downloaded to this phone` : "");
+}
+
+async function saveServerSettings() {
+  const url = $("srvUrl").value.trim(), key = $("srvKey").value.trim();
+  const cur = Store.getServer();
+  Store.saveServer({ url, key, manual: !!url && url !== cur.url ? true : cur.manual });
+  $("srvStatus").textContent = "Testing…";
+  try { const d = await serverApi("/phone/ping"); $("srvStatus").textContent = `Connected · ${d.songs} songs on PC`; }
+  catch (e) { $("srvStatus").textContent = e.message; }
+  if (searchQuery) searchSong();
 }
 
 function getHeartyWish() {
@@ -335,7 +464,9 @@ async function playAudio(src) {
   const token = ++playToken;
   try {
     // Load as a blob so playback works the same from the offline cache
-    const blob = await fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+    let hit = null;
+    try { hit = await (await caches.open(LOCAL_CACHE)).match(absUrl(src)); } catch { /* no cache API */ }
+    const blob = hit ? await hit.blob() : await fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
     if (token !== playToken) return;   // user already moved to another song
     audioUrl = URL.createObjectURL(blob);
     el.src = audioUrl;
@@ -600,8 +731,61 @@ function searchSong() {
   $("searchStatus").textContent = searchResults.length
     ? `${searchResults.length} match${searchResults.length > 1 ? "es" : ""} · ${onPhone} on phone · ${searchResults.length - onPhone} audio missing`
     : `"${q}" is not in the database yet.`;
+  ytResults = []; ytState = "";
+  renderSearchResults();
+  searchOnline(q);
+}
+
+let ytResults = [], ytState = "", ytBusy = new Set();
+async function searchOnline(q) {
+  const { url, key } = serverCfg();
+  if (!navigator.onLine || !url || !key) return;
+  ytState = "loading"; renderSearchResults();
+  try {
+    const d = await serverApi(`/phone/search?q=${encodeURIComponent(q)}`, {}, 45000);
+    if (q !== searchQuery) return;
+    ytResults = d.youtube || []; ytState = ytResults.length ? "ok" : (d.youtube_error ? "error" : "empty");
+  } catch (e) {
+    if (q !== searchQuery) return;
+    ytResults = []; ytState = "error:" + e.message;
+  }
   renderSearchResults();
 }
+
+const fmtDur = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "";
+
+async function downloadYoutube(i) {
+  const v = ytResults[i];
+  if (!v || ytBusy.has(v.video_id)) return;
+  ytBusy.add(v.video_id); renderSearchResults();
+  $("searchStatus").textContent = `Downloading "${v.title}" on your PC… this can take a minute.`;
+  try {
+    const payload = await serverApi("/phone/download", { method: "POST", body: JSON.stringify({ video_id: v.video_id, query: searchQuery }) }, 300000);
+    $("searchStatus").textContent = "Saving to your phone…";
+    const song = await storeFromServer(payload);
+    $("searchStatus").innerHTML = `${icon("check")} "${esc(song.song_name)}" is now on your phone (works offline).`;
+    searchResults = [song, ...searchResults.filter(s => s.song_name !== song.song_name)];
+  } catch (e) {
+    $("searchStatus").textContent = `Download failed: ${e.message}`;
+  } finally { ytBusy.delete(v.video_id); renderSearchResults(); }
+}
+
+async function fetchFromPc(i) {
+  const s = searchResults[i];
+  if (!s || ytBusy.has(s.song_name)) return;
+  ytBusy.add(s.song_name); renderSearchResults();
+  $("searchStatus").textContent = `Getting "${s.song_name}" from your PC…`;
+  try {
+    const payload = await serverApi("/phone/fetch", { method: "POST", body: JSON.stringify({ song_name: s.song_name }) }, 300000);
+    await storeFromServer(payload);
+    $("searchStatus").innerHTML = `${icon("check")} "${esc(s.song_name)}" is now on your phone (works offline).`;
+  } catch (e) {
+    $("searchStatus").textContent = `Could not get it: ${e.message}`;
+    if (serverOk === false) addRequest(s.song_name, "audio missing");
+  } finally { ytBusy.delete(s.song_name); renderSearchResults(); }
+}
+
+function hasServer() { const { url, key } = serverCfg(); return !!(url && key) && serverOk !== false; }
 
 function isRequested(name) {
   const n = (name || "").toLowerCase();
@@ -617,9 +801,13 @@ function renderSearchResults() {
       : `<span class="status-badge st-noaudio">${icon("waveOff")}Audio missing</span>`;
     const action = onPhone
       ? `<button class="btn-play" onclick="playFromSearch(${i})">${icon("play")}Play</button>`
-      : requested
-        ? `<span class="status-badge st-requested">${icon("check")}Requested</span>`
-        : `<button class="btn-get" onclick="requestSong(${i})">${icon("getSong")}Get song</button>`;
+      : !navigator.onLine
+        ? `<span class="status-badge st-new">${icon("waveOff")}Offline</span>`
+        : requested
+          ? `<span class="status-badge st-requested">${icon("check")}Requested</span>`
+          : hasServer()
+            ? `<button class="btn-get" ${ytBusy.has(s.song_name) ? "disabled" : ""} onclick="fetchFromPc(${i})">${icon("getSong")}${ytBusy.has(s.song_name) ? "Getting…" : "Get song"}</button>`
+            : `<button class="btn-get" onclick="requestSong(${i})">${icon("getSong")}Get song</button>`;
     return `
       <div class="song-row static">
         <div class="song-left">
@@ -636,6 +824,19 @@ function renderSearchResults() {
 
   const exact = searchResults.some(s => s.song_name.toLowerCase() === searchQuery.toLowerCase());
   if (!searchQuery || searchQuery.length < 2 || exact) { $("searchNewSong").innerHTML = ""; return; }
+  if (!navigator.onLine) {
+    // No internet: nothing can be downloaded right now
+    $("searchNewSong").innerHTML = `
+      <div class="new-song-card">
+        <div>
+          <div class="song-name">${esc(searchQuery)}</div>
+          <div class="song-meta">${icon("alert")} Turn on Data or Wi-Fi to download this song.</div>
+        </div>
+        <div class="result-actions"><span class="status-badge st-new">${icon("waveOff")}Offline</span></div>
+      </div>`;
+    return;
+  }
+  if (ytState) { $("searchNewSong").innerHTML = renderYoutube(); return; }
   const requested = isRequested(searchQuery);
   $("searchNewSong").innerHTML = `
     <div class="new-song-card">
@@ -651,6 +852,38 @@ function renderSearchResults() {
       </div>
     </div>`;
 }
+
+function renderYoutube() {
+  const head = `<div class="label" style="margin:14px 0 6px">${icon("globe")} From YouTube (downloads only when you tap Download)</div>`;
+  if (ytState === "loading") return head + `<div class="muted" style="font-size:0.85rem">Searching YouTube through your PC…</div>`;
+  if (ytState.startsWith("error")) {
+    const msg = ytState.slice(6) || "YouTube search failed.";
+    const requested = isRequested(searchQuery);
+    return head + `<div class="new-song-card"><div><div class="song-name">${esc(searchQuery)}</div>
+      <div class="song-meta">${icon("alert")} ${esc(msg)} You can request it instead.</div></div>
+      <div class="result-actions">${requested ? `<span class="status-badge st-requested">${icon("check")}Requested</span>`
+        : `<button class="btn-get" onclick="requestNewSong()">${icon("getSong")}Request</button>`}</div></div>`;
+  }
+  if (ytState === "empty") return head + `<div class="muted" style="font-size:0.85rem">No YouTube results for "${esc(searchQuery)}".</div>`;
+  return head + ytResults.map((v, i) => {
+    const busy = ytBusy.has(v.video_id);
+    return `
+      <div class="song-row static">
+        <div class="song-left">
+          ${v.thumbnail ? `<img class="thumb" style="object-fit:cover" src="${esc(v.thumbnail)}" alt="" loading="lazy">` : ""}
+          <div>
+            <div class="song-name">${esc(v.title)}</div>
+            <div class="song-meta">${esc([v.channel, fmtDur(v.duration)].filter(Boolean).join(" · "))}</div>
+          </div>
+        </div>
+        <div class="result-actions"><button class="btn-get" ${busy || ytBusy.size ? "disabled" : ""} onclick="downloadYoutube(${i})">${icon("getSong")}${busy ? "Downloading…" : "Download"}</button></div>
+      </div>`;
+  }).join("");
+}
+
+// Re-draw search results when the connection changes (offline <-> online)
+window.addEventListener("online", () => { if (searchQuery) renderSearchResults(); });
+window.addEventListener("offline", () => { if (searchQuery) renderSearchResults(); });
 
 function playFromSearch(i) { playStandalone(searchResults[i], `Search: "${searchQuery}"`); }
 

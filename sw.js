@@ -10,7 +10,7 @@
  *
  * Bump CACHE_VERSION whenever you change any app file (phone_sync.py does it).
  */
-const CACHE_VERSION = "hearty-v14";
+const CACHE_VERSION = "hearty-v15";
 const AUDIO_CACHE = "hearty-audio";
 const FILES = [
   "./",
@@ -65,7 +65,9 @@ async function cacheAllAudio() {
     const wanted = new Set([...Object.values(posterIndex), ...Object.values(audioIndex)]
       .map(p => new URL(p, self.registration.scope).href));
     const audio = await caches.open(AUDIO_CACHE);
-    for (const req of await audio.keys()) if (!wanted.has(req.url)) await audio.delete(req);
+    // Songs downloaded through the PC server (audio/local-*, posters/local-*) belong to the app, keep them
+    for (const req of await audio.keys())
+      if (!wanted.has(req.url) && !/\/(audio|posters)\/local-/.test(req.url)) await audio.delete(req);
     for (const url of wanted) {
       if (await audio.match(url)) continue;
       try {

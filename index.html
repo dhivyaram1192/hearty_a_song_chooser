@@ -260,6 +260,7 @@
     .st-library { background: rgba(94,242,165,0.12); color: var(--success); border: 1px solid rgba(94,242,165,0.35); }
     .st-noaudio { background: rgba(242,188,87,0.12); color: var(--warn); border: 1px solid rgba(242,188,87,0.4); }
     .st-new { background: rgba(255,107,139,0.12); color: var(--danger); border: 1px solid rgba(255,107,139,0.35); }
+    .srv-input { width:100%; box-sizing:border-box; margin-top:6px; padding:8px 10px; border-radius:10px; border:1px solid var(--accent-line); background:transparent; color:var(--text); font-size:0.8rem; }
     .st-requested { background: var(--accent-soft); color: var(--accent-2); border: 1px solid var(--accent-line); }
     .result-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
     .btn-get, .btn-play { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 10px; border: none;
@@ -305,6 +306,11 @@
     <button class="theme-opt" id="themeOpt-dark" onclick="setTheme('dark')"><i data-icon="moon"></i>Dark</button>
   </div>
   <div style="font-size:0.75rem; color:var(--muted); margin-top:8px;" id="themeHint"></div>
+  <div class="label">PC server (download new songs)</div>
+  <input id="srvUrl" class="srv-input" placeholder="https://….trycloudflare.com" autocomplete="off" autocapitalize="off">
+  <input id="srvKey" class="srv-input" placeholder="Phone key shown on your PC" type="password" autocomplete="off" autocapitalize="off">
+  <button class="btn-secondary" style="margin-top:6px" onclick="saveServerSettings()"><i data-icon="check"></i>Save &amp; test</button>
+  <div id="srvStatus" style="font-size:0.75rem; color:var(--muted); margin-top:6px;"></div>
   <div class="label">Requested songs <span id="reqCount"></span></div>
   <div id="reqList" style="font-size:0.82rem; color:var(--muted);"></div>
   <div style="display:flex; gap:8px; margin-top:10px;" id="reqActions">
