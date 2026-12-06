@@ -1,9 +1,17 @@
 /*
- * Service worker: caches every app file on first visit, then serves them
- * from the phone's cache so the app works with no internet.
- * Bump CACHE_VERSION whenever you change any file, so phones pick up the update.
+ * Service worker: keeps Hearty working offline.
+ *
+ *  - App files (HTML / JS / data / icons): NETWORK FIRST, so a new version shows up
+ *    as soon as the phone is online; falls back to the cache when offline.
+ *  - Audio: CACHE FIRST, stored in a separate, long-lived cache ("hearty-audio")
+ *    that survives app updates, so songs are downloaded only once.
+ *  - Installing a new version never waits for audio: songs are cached in the
+ *    background afterwards (and also the first time each one is played).
+ *
+ * Bump CACHE_VERSION whenever you change any app file (phone_sync.py does it).
  */
-const CACHE_VERSION = "hearty-v11";
+const CACHE_VERSION = "hearty-v13";
+const AUDIO_CACHE = "hearty-audio";
 const FILES = [
   "./",
   "index.html",
@@ -21,28 +29,85 @@ const FILES = [
   "icons/icon-maskable-512.png",
 ];
 
+const isAudio = url => /\/audio\/[^/]+\.(mp3|m4a|aac|ogg|wav)$/i.test(new URL(url).pathname);
+
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    await cache.addAll(FILES);
-    // Also store every MP3 listed in data/audio.json for offline playback
-    const audio = await (await cache.match("data/audio.json")).json();
-    await cache.addAll(Object.values(audio));
-    await self.skipWaiting();
+    // "reload" skips the browser's HTTP cache so we really get the new files
+    await cache.addAll(FILES.map(f => new Request(f, { cache: "reload" })));
+    await self.skipWaiting();             // activate immediately, don't wait for old tabs
   })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== AUDIO_CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+    cacheAllAudio();                      // background: not awaited, never blocks the update
+  })());
+});
+
+// Download songs listed in audio.json that are not cached yet; drop removed ones.
+let audioSyncRunning = false;
+async function cacheAllAudio() {
+  if (audioSyncRunning) return;
+  audioSyncRunning = true;
+  try {
+    const shell = await caches.open(CACHE_VERSION);
+    const res = (await shell.match("data/audio.json")) || (await fetch("data/audio.json"));
+    const index = await res.json();
+    const wanted = new Set(Object.values(index).map(p => new URL(p, self.registration.scope).href));
+    const audio = await caches.open(AUDIO_CACHE);
+    for (const req of await audio.keys()) if (!wanted.has(req.url)) await audio.delete(req);
+    for (const url of wanted) {
+      if (await audio.match(url)) continue;
+      try {
+        const r = await fetch(url);
+        if (r.ok) await audio.put(url, r);
+      } catch { /* offline or failed: try again next time */ }
+    }
+  } catch { /* ignore */ } finally {
+    audioSyncRunning = false;
+  }
+}
+
+self.addEventListener("message", event => {
+  if (event.data === "cache-audio") cacheAllAudio();
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then(hit => hit || fetch(event.request))
-  );
+  const req = event.request;
+  if (req.method !== "GET" || !req.url.startsWith(self.registration.scope)) return;
+
+  if (isAudio(req.url)) {
+    // Cache first; on a miss, fetch and keep it for offline
+    event.respondWith((async () => {
+      const audio = await caches.open(AUDIO_CACHE);
+      const hit = await audio.match(req.url);
+      if (hit) return hit;
+      const r = await fetch(req);
+      if (r.ok && r.status === 200) audio.put(req.url, r.clone()).catch(() => {});
+      return r;
+    })());
+    return;
+  }
+
+  // App files: network first (4 s timeout), cache fallback when offline
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      const r = await fetch(req, { signal: ctrl.signal, cache: "no-cache" });
+      clearTimeout(timer);
+      if (r.ok) cache.put(req, r.clone()).catch(() => {});
+      return r;
+    } catch {
+      return (await cache.match(req, { ignoreSearch: true })) ||
+             (req.mode === "navigate" ? await cache.match("index.html") : undefined) ||
+             new Response("Offline", { status: 503 });
+    }
+  })());
 });

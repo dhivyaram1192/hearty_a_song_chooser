@@ -692,7 +692,33 @@ function installApp() {
 }
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+  // When a new version takes over, reload once so the new UI shows immediately
+  // (but never in the middle of a song).
+  let reloading = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloading) return;          // first install: nothing old on screen
+    const a = document.getElementById("audioPlayer");
+    const reload = () => { if (!reloading) { reloading = true; location.reload(); } };
+    if (a && !a.paused) a.addEventListener("ended", reload, { once: true });
+    else reload();
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      // updateViaCache "none": always fetch sw.js fresh, so updates are never missed
+      const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+      reg.update().catch(() => {});
+      // Check again whenever the app comes back to the foreground
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") reg.update().catch(() => {});
+      });
+      // Resume downloading songs for offline use
+      navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage("cache-audio"));
+      // Ask the browser not to evict our songs when storage gets tight
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    } catch { /* service worker unsupported or blocked */ }
+  });
 }
 
 boot().catch(err => {
