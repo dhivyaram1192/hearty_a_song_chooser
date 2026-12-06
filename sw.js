@@ -10,7 +10,7 @@
  *
  * Bump CACHE_VERSION whenever you change any app file (phone_sync.py does it).
  */
-const CACHE_VERSION = "hearty-v17";
+const CACHE_VERSION = "hearty-v18";
 const AUDIO_CACHE = "hearty-audio";
 const FILES = [
   "./",

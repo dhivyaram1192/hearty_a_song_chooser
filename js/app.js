@@ -231,7 +231,7 @@ function enterApp(profile) {
   $("authView").classList.add("hidden");
   $("appView").classList.remove("hidden");
   $("userBadge").innerHTML = `${icon("user")}${esc(profile.name)}`;
-  $("heartyGreeting").innerHTML = `Hi ${esc(profile.name)}, I'm Hearty! ${icon("heart")}`;
+  $("heartyGreeting").innerHTML = `Hi ${esc(profile.name)}! ${icon("heart")}`;
   $("heartyWish").textContent = getHeartyWish();
   showMoodStage();
   loadQuestions();
