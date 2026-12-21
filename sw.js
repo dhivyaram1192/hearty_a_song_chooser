@@ -8,18 +8,17 @@
  *  - Installing a new version never waits for audio: songs are cached in the
  *    background afterwards (and also the first time each one is played).
  *
+ * The UI is the Next.js build (web/out-mobile). Its file names change with every build,
+ * so phone_sync.py lists them in precache.json and they are cached on install.
+ *
  * Bump CACHE_VERSION whenever you change any app file (phone_sync.py does it).
  */
-const CACHE_VERSION = "hearty-v18";
+const CACHE_VERSION = "hearty-v19";
 const AUDIO_CACHE = "hearty-audio";
 const FILES = [
   "./",
   "index.html",
   "manifest.json",
-  "js/ui.js",
-  "js/recommender.js",
-  "js/mood.js",
-  "js/app.js",
   "data/songs.csv",
   "data/questions.json",
   "data/audio.json",
@@ -30,13 +29,22 @@ const FILES = [
   "icons/icon-maskable-512.png",
 ];
 
+// Next.js bundles (_next/static/...) written by phone_sync.py
+async function appFiles() {
+  try {
+    const r = await fetch("precache.json", { cache: "reload" });
+    return r.ok ? await r.json() : [];
+  } catch { return []; }
+}
+
 const isAudio = url => /\/(audio\/[^/]+\.(mp3|m4a|aac|ogg|wav)|posters\/[^/]+\.(jpe?g|png|webp))$/i.test(new URL(url).pathname);
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
     // "reload" skips the browser's HTTP cache so we really get the new files
-    await cache.addAll(FILES.map(f => new Request(f, { cache: "reload" })));
+    const files = [...new Set([...FILES, ...(await appFiles())])];
+    await cache.addAll(files.map(f => new Request(f, { cache: "reload" })));
     await self.skipWaiting();             // activate immediately, don't wait for old tabs
   })());
 });
